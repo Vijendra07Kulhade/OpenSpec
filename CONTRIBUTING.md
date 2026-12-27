@@ -49,6 +49,18 @@ Those four commands are what CI runs, so a green local run means a green CI run.
 
 Run `pnpm changeset` if your change affects users, and commit the file it generates.
 
+### Review a low-level design
+
+After spec approval and before drafting tasks, you can ask your agent to use
+[`lld-contract`](.agents/skills/lld-contract/SKILL.md). For example, ask it to
+“Use lld-contract to compare implementation options for this change, write
+`lld-contract.md` in the change directory, and stop for human review.”
+
+To use the skill in another project, copy the entire
+[`.agents/skills/lld-contract/`](.agents/skills/lld-contract/) directory into
+that project's `.agents/skills/`. This optional skill runs separately from
+the default OpenSpec workflow.
+
 ### Keep the CLI's startup fast
 
 Editors, agents and OpenSpec Desktop run the CLI many times, and each call pays for every module it loads before the command runs. Before this rule, `openspec --version` loaded 485 modules: about 0.5 s per call on a Windows machine. So a command loads only the command definitions and its own code:
