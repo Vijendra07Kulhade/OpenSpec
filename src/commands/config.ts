@@ -188,6 +188,10 @@ export const WORKFLOW_PROMPT_META: Record<string, WorkflowPromptMeta> = {
     name: 'Explore ideas',
     description: 'Investigate a problem before implementation',
   },
+  lld: {
+    name: 'Review low-level design',
+    description: 'Draft a design contract for human review',
+  },
   new: {
     name: 'New change',
     description: 'Create a new change scaffold quickly',

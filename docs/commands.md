@@ -17,6 +17,7 @@ for your tool. The files OpenSpec generates already use the right form.
 |---------|---------|
 | `/opsx:propose` | Create a change and generate planning artifacts in one step |
 | `/opsx:explore` | Think through ideas before committing to a change |
+| `openspec-lld` | Draft a low-level design contract for review. See [installation and usage](installation.md#review-a-low-level-design). |
 | `/opsx:apply` | Implement tasks from the change |
 | `/opsx:update` | Revise a change's planning artifacts and keep them coherent |
 | `/opsx:sync` | Merge delta specs into main specs |

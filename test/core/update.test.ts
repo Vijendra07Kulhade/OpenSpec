@@ -355,7 +355,7 @@ describe('UpdateCommand', () => {
       }
       setMockConfig({
         featureFlags: {}, profile: 'custom', delivery: 'both',
-        workflows: ['propose', 'explore', 'apply', 'update', 'sync', 'archive', 'new', 'verify'],
+        workflows: ['propose', 'explore', 'lld', 'apply', 'update', 'sync', 'archive', 'new', 'verify'],
       });
       const consoleSpy = vi.spyOn(console, 'log');
 
@@ -1110,8 +1110,9 @@ Outside content
 
       await updateCommand.execute(testDir);
 
-      // Verify core profile skill files were created/updated (propose, explore, apply, update, sync, archive)
+      // Verify core profile skill files were created/updated (propose, explore, lld, apply, update, sync, archive)
       const coreSkillNames = [
+        'openspec-lld',
         'openspec-explore',
         'openspec-apply-change',
         'openspec-update-change',
@@ -3128,7 +3129,7 @@ More user content after markers.
         call.map(arg => String(arg)).join(' ')
       );
       expect(calls.some(call =>
-        call.includes('Your custom profile is missing 1 core workflow: update')
+        call.includes('Your custom profile is missing 2 core workflows: lld, update')
       )).toBe(true);
       expect(calls.some(call =>
         call.includes('openspec config profile core')
@@ -3151,7 +3152,7 @@ More user content after markers.
         featureFlags: {},
         profile: 'custom',
         delivery: 'both',
-        workflows: ['propose', 'explore', 'apply', 'update', 'sync', 'archive', 'verify'],
+        workflows: ['propose', 'explore', 'lld', 'apply', 'update', 'sync', 'archive', 'verify'],
       });
 
       const initCommand = new InitCommand({ tools: 'claude', force: true });
@@ -3271,6 +3272,7 @@ More user content after markers.
         'openspec-apply-change',
         'openspec-archive-change',
         'openspec-explore',
+        'openspec-lld',
         'openspec-propose',
         'openspec-sync-specs',
         'openspec-update-change',

@@ -60,6 +60,7 @@ const COMMAND_TO_SKILL_NAME: Record<string, string> = {
   'bulk-archive': 'openspec-bulk-archive-change',
   'verify': 'openspec-verify-change',
   'onboard': 'openspec-onboard',
+  'lld': 'openspec-lld',
   'propose': 'openspec-propose',
   'router': 'openspec',
 };

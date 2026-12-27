@@ -132,6 +132,8 @@ instead: `openspec init --tools kiro`.
 
 ### Antigravity
 
+Run `openspec init --tools antigravity,codex` to set up both tools, or use `--tools antigravity` for Antigravity alone. Restart the IDE, then invoke [the LLD skill](skills.md#openspec-lld) with `/openspec-lld add-auth` for a change named `add-auth`.
+
 - **Current folder**: Antigravity v1.20.5 and later read workspace skills and
   workflows from `.agents/`.
 - **Legacy folder**: after OpenSpec writes replacements, it removes equivalent

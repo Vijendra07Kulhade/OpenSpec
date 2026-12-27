@@ -51,15 +51,10 @@ Run `pnpm changeset` if your change affects users, and commit the file it genera
 
 ### Review a low-level design
 
-After spec approval and before drafting tasks, you can ask your agent to use
-[`lld-contract`](.agents/skills/lld-contract/SKILL.md). For example, ask it to
-“Use lld-contract to compare implementation options for this change, write
-`lld-contract.md` in the change directory, and stop for human review.”
-
-To use the skill in another project, copy the entire
-[`.agents/skills/lld-contract/`](.agents/skills/lld-contract/) directory into
-that project's `.agents/skills/`. This optional skill runs separately from
-the default OpenSpec workflow.
+The core profile installs [`openspec-lld`](skills/openspec-lld/SKILL.md) with
+`openspec init` or `openspec update`. After approving the specs, ask your agent
+to “Use openspec-lld to review add-auth.” The skill writes `lld-contract.md`
+in the change folder and stops for human review.
 
 ### Keep the CLI's startup fast
 

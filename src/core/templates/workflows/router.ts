@@ -97,6 +97,7 @@ When the user asks for work, find the row that matches, then use that skill and 
 | The user wants to | Use |
 |---|---|
 | think an idea or problem through before deciding what to build | \`/opsx:explore\` |
+| draft or review a low-level design contract for a change | \`/opsx:lld\` |
 | describe what to build and get the whole plan: proposal, specs, design, tasks | \`/opsx:propose\` |
 | start a change and write its plan one artifact at a time | \`/opsx:new\` |
 | write the next artifact of a change | \`/opsx:continue\` |

@@ -20,6 +20,7 @@ const CORE_SKILLS = [
   'openspec-apply-change',
   'openspec-archive-change',
   'openspec-explore',
+  'openspec-lld',
   'openspec-propose',
   'openspec-sync-specs',
   'openspec-update-change',
@@ -131,12 +132,22 @@ describe('skills installed for this machine', { timeout: 60_000 }, () => {
     expect(bad.stderr).toContain('Invalid OPENSPEC_SKILLS_SCOPE "everywhere". Use global or project.');
   });
 
+  it('makes the core LLD skill available to Antigravity and Codex together', async () => {
+    const dir = await project('app');
+    const result = await cli(dir, 'init', '--scope', 'global', '--tools', 'antigravity,codex');
+    expect(result.exitCode, result.stderr).toBe(0);
+    const shared = readFileSync(globalSkill('openspec-lld'), 'utf8');
+    expect(shared).toContain('lld-contract.md');
+    const antigravity = path.join(home, '.gemini', 'config', 'skills', 'openspec-lld', 'SKILL.md');
+    expect(readFileSync(antigravity, 'utf8')).toBe(shared);
+  });
+
   it('installs the skills once for the machine and leaves the project with only openspec/', async () => {
     const dir = await project('app');
     const result = await cli(dir, 'init', '--scope', 'global', '--tools', 'claude,codex');
 
     expect(result.exitCode).toBe(0);
-    expect(result.stdout).toContain('7 skills in ~/.agents/skills/ for every project on this machine');
+    expect(result.stdout).toContain('8 skills in ~/.agents/skills/ for every project on this machine');
     expect(await entries(dir)).toEqual(['openspec']);
     expect(await globalSkills()).toEqual(CORE_SKILLS);
     // Claude Code reads its own folder, so it gets each skill there too.
@@ -361,7 +372,7 @@ describe('skills installed for this machine', { timeout: 60_000 }, () => {
       const result = await cli(dir, 'update');
 
       expect(result.exitCode).toBe(0);
-      expect(result.stdout).toContain('Updated the 7 skills for this machine in ~/.agents/skills');
+      expect(result.stdout).toContain('Updated the 8 skills for this machine in ~/.agents/skills');
       expect(result.stdout).not.toContain('No configured tools found');
       expect(readFileSync(globalSkill('openspec-explore'), 'utf8')).toBe(original);
     });

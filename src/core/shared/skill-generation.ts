@@ -5,6 +5,7 @@
  */
 
 import {
+  getLldSkillTemplate,
   getExploreSkillTemplate,
   getNewChangeSkillTemplate,
   getContinueChangeSkillTemplate,
@@ -82,6 +83,7 @@ export function stripVolatileFrontmatter(content: string): string {
 function allSkillTemplates(): SkillTemplateEntry[] {
   return [
     { template: getExploreSkillTemplate(), dirName: 'openspec-explore', workflowId: 'explore' },
+    { template: getLldSkillTemplate(), dirName: 'openspec-lld', workflowId: 'lld' },
     { template: getNewChangeSkillTemplate(), dirName: 'openspec-new-change', workflowId: 'new' },
     { template: getContinueChangeSkillTemplate(), dirName: 'openspec-continue-change', workflowId: 'continue' },
     { template: getApplyChangeSkillTemplate(), dirName: 'openspec-apply-change', workflowId: 'apply' },

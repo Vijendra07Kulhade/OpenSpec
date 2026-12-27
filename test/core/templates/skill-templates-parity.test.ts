@@ -10,6 +10,7 @@ import {
   getBulkArchiveChangeSkillTemplate,
   getContinueChangeSkillTemplate,
   getExploreSkillTemplate,
+  getLldSkillTemplate,
   getFeedbackSkillTemplate,
   getFfChangeSkillTemplate,
   getNewChangeSkillTemplate,
@@ -62,6 +63,7 @@ function specDrivenTitles(): Record<string, string> {
 
 const EXPECTED_FUNCTION_HASHES: Record<string, string> = {
   getExploreSkillTemplate: 'f4e7c628ea744cfb74680e2b4b7177c513ca7c6c84b6a3b6c5667cbb7057e3cc',
+  getLldSkillTemplate: '81f78590b6c150e64225aade62ce3680b105eaab7fa31a53b0486c7a05279339',
   getNewChangeSkillTemplate: '3ece7afd31e99476f59bd47b3411126bb087ed6bc3b3bd306b45a0dd909c09f5',
   getContinueChangeSkillTemplate: 'b5e2b34a05ed78c3534a8e79fd5e322db93569e65d78c737778544f156bc9990',
   getApplyChangeSkillTemplate: '47cb4b09516d73ceec3f2580f96b0ec0f64cbb1abfeeebbdbd4f13bd31c8e1c7',
@@ -90,6 +92,7 @@ const EXPECTED_FUNCTION_HASHES: Record<string, string> = {
 
 const EXPECTED_GENERATED_SKILL_CONTENT_HASHES: Record<string, string> = {
   'openspec-explore': 'cff5e6696dba2a1abe7187bbe9e10ac97ecc9cb28be859ded3b48b1a1f81511a',
+  'openspec-lld': '70f61639d7cc23c57636c903c788555b86f76e4fcdc9a66c3446d3e571f00bf8',
   'openspec-new-change': 'aa56a5aeddcd506d5610f3af00795bce36ec05b7afe2de30f3d371ac33f0a718',
   'openspec-continue-change': '2e4e8f43e38c2f28effd35546f5c23fb21c43a9ec005ae213191b6eeb1e83de2',
   'openspec-apply-change': 'd9f544e83e1ccfdafdb3e785195c08ab94c68b5ee5ef903b2e4a1909667c34b9',
@@ -101,13 +104,14 @@ const EXPECTED_GENERATED_SKILL_CONTENT_HASHES: Record<string, string> = {
   'openspec-onboard': '298ec8f33eb84d6efd987dbd82742a3daa99c570a3d08654690847a390515fbd',
   'openspec-propose': '36413186088596a722835c8f5762f07657d479e121591e77c87d84d4ba2df7bc',
   'openspec-update-change': '60f4191a09e416feb1edf9be4ce3d6df9d2ec5c52aea3db4677ba830e02488b9',
-  'openspec': '2d417f75ab63839df12fa89db2004ccd41ababba2a0f912e36e0edbc83f138e8',
+  'openspec': 'c252521bd198e36ac9e27081a951eb4179c971f5ef2b9f3c239f95004720230c',
 };
 
 // Intentionally excludes getFeedbackSkillTemplate: this list only models templates
 // deployed via generateSkillContent, while feedback is covered in function payload parity.
 const GENERATED_SKILL_FACTORIES: Array<[string, () => SkillTemplate]> = [
   ['openspec-explore', getExploreSkillTemplate],
+  ['openspec-lld', getLldSkillTemplate],
   ['openspec-new-change', getNewChangeSkillTemplate],
   ['openspec-continue-change', getContinueChangeSkillTemplate],
   ['openspec-apply-change', getApplyChangeSkillTemplate],
@@ -146,6 +150,7 @@ describe('skill templates split parity', () => {
   it('preserves all template function payloads exactly', () => {
     const functionFactories: Record<string, () => unknown> = {
       getExploreSkillTemplate,
+      getLldSkillTemplate,
       getNewChangeSkillTemplate,
       getContinueChangeSkillTemplate,
       getApplyChangeSkillTemplate,

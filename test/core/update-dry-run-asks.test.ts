@@ -85,7 +85,7 @@ describe('openspec update --dry-run: asks', () => {
 
   /** The command files a 1.x release generated, untouched. */
   async function released1xCommands(toolId: string, root?: { from: string; to: string }): Promise<void> {
-    const workflows = ['propose', 'explore', 'apply', 'update', 'sync', 'archive'];
+    const workflows = ['propose', 'explore', 'lld', 'apply', 'update', 'sync', 'archive'];
     const adapter = CommandAdapterRegistry.get(toolId)!;
     for (const cmd of generateCommands(getCommandContents(workflows), adapter)) {
       const file = path.join(testDir, root ? cmd.path.replace(root.from, root.to) : cmd.path);

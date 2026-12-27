@@ -1,5 +1,32 @@
 # Installation
 
+## Install this fork with native LLD
+
+Use Node.js 22.20.0 or newer with npm and Git. The commands below build this repository and link the resulting CLI into your global npm bin directory. Keep the checkout in place while using the link.
+
+```bash
+git clone https://github.com/Vijendra07Kulhade/OpenSpec.git
+cd OpenSpec
+npx --yes pnpm@10.34.5 install --frozen-lockfile
+npm install -g --ignore-scripts .
+openspec --version
+```
+
+The install step runs the repository's build script. If you already have this checkout, start with the `npx` command in its root. If another OpenSpec installation is on your PATH, check which executable runs with `command -v openspec` on macOS or Linux or `Get-Command openspec` in PowerShell.
+
+### Set up Antigravity and Codex
+
+From the project where you want to work, choose one scope. For Antigravity alone, replace `antigravity,codex` with `antigravity`.
+
+| Scope | Run in the project root | Antigravity skill file |
+|---|---|---|
+| Machine-wide | `openspec init --scope global --tools antigravity,codex` | `~/.gemini/config/skills/openspec-lld/SKILL.md` |
+| Project only | `openspec init --scope project --tools antigravity,codex` | `.agents/skills/openspec-lld/SKILL.md` |
+
+The core profile includes LLD. If you use a custom profile, select `lld` with `openspec config profile` and run `openspec update`. Restart Antigravity to refresh its skills. After approving the specs for an existing change, try `/openspec-lld add-auth` in Antigravity or `$openspec-lld add-auth` in Codex CLI. Replace `add-auth` with the change name.
+
+To refresh this fork, run `git pull --ff-only` in the OpenSpec checkout and repeat the pnpm install step. Then run `openspec update` in the target project. To add Antigravity to a Codex-only setup, run the matching init command above with both tool IDs.
+
 ## Install
 
 OpenSpec is a single file. It needs no Node.js or anything else (on Alpine Linux, first run `apk add libstdc++ libgcc`).
@@ -257,5 +284,11 @@ After installing, initialize OpenSpec in your project:
 cd your-project
 openspec init
 ```
+
+### Review a low-level design
+
+The default core profile installs `openspec-lld` automatically. For an existing installation, run `openspec update`. If you use a custom profile, select `lld` in `openspec config profile` before updating.
+
+After approving a change's specs, use `$openspec-lld add-auth` in Codex or `/openspec-lld add-auth` in tools with slash-style skills. Replace `add-auth` with your change name. The skill writes `lld-contract.md` in the change folder and pauses for review. Propose and Apply still work without an LLD.
 
 See [Getting Started](getting-started.md) for a full walkthrough.

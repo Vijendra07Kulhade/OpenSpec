@@ -334,8 +334,9 @@ describe('InitCommand', () => {
 
       await initCommand.execute(testDir);
 
-      // Core profile: propose, explore, apply, update, sync, archive
+      // Core profile: propose, explore, lld, apply, update, sync, archive
       const coreSkillNames = [
+        'openspec-lld',
         'openspec-propose',
         'openspec-explore',
         'openspec-apply-change',
@@ -538,7 +539,7 @@ describe('InitCommand', () => {
         .map(String);
       const summary = logCalls.find((entry) => /^\d+ skills in /.test(entry));
       expect(summary).toBe(
-        '7 skills in .agents/skills/ (also in .claude/skills/, .minimax/skills/)'
+        '8 skills in .agents/skills/ (also in .claude/skills/, .minimax/skills/)'
       );
     });
 
@@ -652,6 +653,8 @@ describe('InitCommand', () => {
         );
         expect(proposeSkill).toContain('ask me to apply it');
         expect(proposeSkill).not.toMatch(/\$openspec-|\/openspec-/);
+        const lld = await fs.readFile(path.join(skillsDir, 'openspec-lld', 'SKILL.md'), 'utf-8');
+        expect(lld).toContain('lld-contract.md');
         expect(await fs.readFile(path.join(skillsDir, '.openspec-target'), 'utf-8')).toBe(
           'antigravity\ncodex\n'
         );

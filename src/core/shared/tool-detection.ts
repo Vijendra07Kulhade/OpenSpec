@@ -35,7 +35,7 @@ export const SKILL_NAMES = OPENSPEC_SKILL_NAMES;
 export type SkillName = (typeof SKILL_NAMES)[number];
 
 /**
- * IDs of command templates created by openspec init.
+ * Legacy command IDs recognized during migration from 1.x.
  */
 export const COMMAND_IDS = [
   'explore',

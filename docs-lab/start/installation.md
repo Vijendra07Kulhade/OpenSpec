@@ -219,6 +219,8 @@ openspec update
 
 [`openspec update`](../reference/cli.md#openspec-update) checks for a newer CLI version and can install it for you. It also refreshes your skills, which do not update automatically.
 
+The core profile includes [openspec-lld](../reference/skills.md#openspec-lld) for optional low-level design reviews. New projects get it with `openspec init`. If you use a custom profile, select `lld` in `openspec config profile` before updating.
+
 - **Global skills:** run `openspec update` once outside your projects.
 - **Project-local skills:** run `openspec update` in each project that keeps its own skills.
 

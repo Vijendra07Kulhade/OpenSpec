@@ -35,7 +35,7 @@ vi.mock('../../src/utils/interactive.js', async (importOriginal) => {
 async function write1xCommands(
   projectDir: string,
   toolId: string,
-  workflows: readonly string[] = ['propose', 'explore', 'apply', 'update', 'sync', 'archive'],
+  workflows: readonly string[] = ['propose', 'explore', 'lld', 'apply', 'update', 'sync', 'archive'],
   root?: { from: string; to: string }
 ): Promise<void> {
   const adapter = CommandAdapterRegistry.get(toolId)!;

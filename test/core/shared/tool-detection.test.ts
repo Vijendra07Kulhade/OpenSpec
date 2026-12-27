@@ -29,8 +29,9 @@ describe('tool-detection', () => {
   });
 
   describe('SKILL_NAMES', () => {
-    it('should contain all skill names matching COMMAND_IDS, plus the router', () => {
-      expect(SKILL_NAMES).toHaveLength(13);
+    it('should contain all managed skills including the router', () => {
+      expect(SKILL_NAMES).toHaveLength(14);
+      expect(SKILL_NAMES).toContain('openspec-lld');
       expect(SKILL_NAMES).toContain('openspec');
       expect(SKILL_NAMES).toContain('openspec-explore');
       expect(SKILL_NAMES).toContain('openspec-new-change');
@@ -312,7 +313,7 @@ Content here
 
       const { version } = await import('../../../package.json');
       const status = getToolVersionStatus(testDir, 'claude', version, {
-        workflows: ['propose', 'explore', 'apply', 'update', 'sync', 'archive'],
+        workflows: ['propose', 'explore', 'lld', 'apply', 'update', 'sync', 'archive'],
       });
 
       expect(status.configured).toBe(true);
@@ -361,7 +362,7 @@ Content here
 
       const { version } = await import('../../../package.json');
       const status = getToolVersionStatus(testDir, 'claude', version, {
-        workflows: ['propose', 'explore', 'apply', 'update', 'sync', 'archive'],
+        workflows: ['propose', 'explore', 'lld', 'apply', 'update', 'sync', 'archive'],
       });
       expect(status.generatedByVersion).toBe(version);
       expect(status.needsUpdate).toBe(false);

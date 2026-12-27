@@ -55,6 +55,7 @@ Invoking a skill by name is always the second case. A project whose `openspec/co
 | [openspec](#openspec) | The router. Ask it anything, and it answers or hands the request to the right skill | Always installed |
 | [openspec-explore](#openspec-explore) | Think through an idea before it becomes a change proposal | Core |
 | [openspec-propose](#openspec-propose) | Create a change proposal with all its planning artifacts in one step | Core |
+| [openspec-lld](#openspec-lld) | Draft a low-level design contract for review | Core |
 | [openspec-apply-change](#openspec-apply-change) | Implement a change proposal's tasks | Core |
 | [openspec-update-change](#openspec-update-change) | Revise a change proposal's plan | Core |
 | [openspec-sync-specs](#openspec-sync-specs) | Merge a change proposal's spec updates into `specs/` | Core |
@@ -97,6 +98,16 @@ Create a change proposal and generate all its planning artifacts in one step.
 | **Arguments** | A kebab-case name (`add-dark-mode`) or a plain description. Asks if you give neither. |
 | **Creates** | `openspec/changes/<name>/` with every artifact the schema defines, in dependency order (spec-driven: proposal, spec deltas, design, tasks). Never code. |
 | **Response** | The created artifacts, ready for review, and the next step. Stops there; implementation waits for `openspec-apply-change`. |
+
+## openspec-lld
+
+Review the low-level design of an existing change after approving its specs. For example, ask “Use openspec-lld to review add-auth.”
+
+| Contract | Description |
+|---|---|
+| **Arguments** | A change name. If the change is unclear, the skill asks which one to review. |
+| **Creates** | `lld-contract.md` in the change folder. For new systems it sketches files, signatures, data models and invariants. For existing systems it also examines callers, compares options and shows only the proposed changes to contracts. |
+| **Response** | Presents open decisions and waits for approval. This review is optional and leaves the normal proposal and implementation steps unchanged. |
 
 ## openspec-apply-change
 

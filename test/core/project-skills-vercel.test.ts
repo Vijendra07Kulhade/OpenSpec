@@ -14,11 +14,12 @@ const CORE_SKILLS = [
   'openspec-apply-change',
   'openspec-archive-change',
   'openspec-explore',
+  'openspec-lld',
   'openspec-propose',
   'openspec-sync-specs',
   'openspec-update-change',
 ];
-const CORE_WORKFLOWS = ['propose', 'explore', 'apply', 'update', 'sync', 'archive'];
+const PRE_LLD_WORKFLOWS = ['propose', 'explore', 'apply', 'update', 'sync', 'archive'];
 
 describe("a project's skills, installed through the skills package", { timeout: 60_000 }, () => {
   let box: string;
@@ -92,6 +93,22 @@ describe("a project's skills, installed through the skills package", { timeout: 
     walk(dir);
     return out;
   };
+
+  it('adds LLD on a core update while respecting a custom profile without it', async () => {
+    await setWorkflows(PRE_LLD_WORKFLOWS);
+    await init();
+    expect(existsSync(skillFile('openspec-lld'))).toBe(false);
+
+    const reset = await cli('config', 'profile', 'core');
+    expect(reset.exitCode, reset.stderr).toBe(0);
+    const update = await cli('update');
+    expect(update.exitCode, update.stderr).toBe(0);
+    const lld = readFileSync(skillFile('openspec-lld'), 'utf8');
+    expect(lld).toBe(published('openspec-lld'));
+    expect(lld).toContain('lld-contract.md');
+    expect(lld).toContain('Stop after delivering the LLD');
+    expect(readFileSync(skillFile('openspec'), 'utf8')).toContain('openspec-lld');
+  });
 
   it('installs the tagged skills for the selected agents without a project lock', async () => {
     await init();

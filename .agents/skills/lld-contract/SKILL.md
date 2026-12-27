@@ -1,5 +1,7 @@
 ---
 name: lld-contract
+metadata:
+  internal: true
 description: Produce a reviewable Low-Level Design (LLD) contract before planning tasks or writing code. Supports Greenfield mode (file tree, typed signatures, DB schema, invariants) and Brownfield mode (existing-contract audit, blast radius, pros/cons of current vs. proposed options, and diff-only deltas). Use after spec approval and before implementation.
 ---
 

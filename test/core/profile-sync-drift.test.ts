@@ -9,7 +9,7 @@ import {
 } from '../../src/core/profile-sync-drift.js';
 import { CORE_WORKFLOWS, withRouter } from '../../src/core/profiles.js';
 import { CommandAdapterRegistry, generateCommands } from '../../src/core/command-generation/index.js';
-import { getCommandContents } from '../../src/core/shared/index.js';
+import { COMMAND_IDS, getCommandContents } from '../../src/core/shared/index.js';
 
 /**
  * Claude's skill as 2.0 writes it: the one shared copy in .agents/skills, a
@@ -57,7 +57,7 @@ function setupCoreSkills(projectDir: string): void {
 }
 
 function setupCoreCommands(projectDir: string): void {
-  for (const workflow of CORE_WORKFLOWS) {
+  for (const workflow of COMMAND_IDS) {
     writeCommand(projectDir, workflow);
   }
 }
@@ -92,7 +92,7 @@ describe('profile sync drift detection', () => {
   it('detects drift when generated commands still exist', () => {
     // They are removal work for update: 2.0 generates no command files.
     setupCoreSkills(tempDir);
-    for (const workflow of CORE_WORKFLOWS) {
+    for (const workflow of COMMAND_IDS) {
       writeGeneratedCommand(tempDir, workflow);
     }
 

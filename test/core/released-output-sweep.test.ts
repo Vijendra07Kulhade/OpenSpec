@@ -10,6 +10,7 @@ import {
 } from '../../src/core/released-output-sweep.js';
 import { RELEASED_GENERATED_PATHS } from '../../src/core/shared/released-generated-fingerprints.js';
 import { CommandAdapterRegistry } from '../../src/core/command-generation/index.js';
+import { COMMAND_IDS } from '../../src/core/shared/tool-detection.js';
 import { ALL_WORKFLOWS } from '../../src/core/profiles.js';
 import {
   detectLegacyArtifacts,
@@ -203,7 +204,7 @@ describe('stale released output', () => {
   it('looks for old command files only where a release wrote them', () => {
     const released = new Set(RELEASED_GENERATED_PATHS);
     const unknown = CommandAdapterRegistry.getAll().flatMap((adapter) =>
-      ALL_WORKFLOWS.map((workflow) => adapter.getFilePath(workflow).split(path.sep).join('/'))
+      COMMAND_IDS.map((workflow) => adapter.getFilePath(workflow).split(path.sep).join('/'))
         .filter((rel) => !released.has(rel))
     );
     expect(unknown).toEqual([]);
@@ -224,10 +225,7 @@ describe('stale released output', () => {
     await fs.mkdir(path.join(xdg, 'openspec'), { recursive: true });
     await fs.writeFile(
       path.join(xdg, 'openspec', 'config.json'),
-      JSON.stringify({ profile: 'custom', delivery: 'both', workflows: [
-        'propose', 'explore', 'new', 'continue', 'apply', 'update',
-        'ff', 'sync', 'archive', 'bulk-archive', 'verify', 'onboard',
-      ] })
+      JSON.stringify({ profile: 'custom', delivery: 'both', workflows: ALL_WORKFLOWS })
     );
     const result = await runCLI(['init', '--tools', 'all'], {
       cwd: project,

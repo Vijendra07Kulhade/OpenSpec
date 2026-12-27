@@ -5,6 +5,7 @@ export { OPENSPEC_DIR_NAME } from './project-dir.js';
 
 export const OPENSPEC_SKILL_NAMES = [
   'openspec-explore',
+  'openspec-lld',
   'openspec-new-change',
   'openspec-continue-change',
   'openspec-apply-change',
