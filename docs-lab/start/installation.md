@@ -3,6 +3,10 @@
 > Install the `openspec` CLI on your machine, update it, and uninstall it.
 
 
+## Install this fork locally with LLD
+
+Follow the [project-local installation guide](https://github.com/Vijendra07Kulhade/OpenSpec/blob/main/docs/installation.md#install-this-fork-with-native-lld) to install the CLI and [openspec-lld](../reference/skills.md#openspec-lld) in one project. The installers below use upstream OpenSpec.
+
 ## Install
 
 On macOS or Linux, in your terminal:
@@ -218,8 +222,6 @@ openspec update
 ```
 
 [`openspec update`](../reference/cli.md#openspec-update) checks for a newer CLI version and can install it for you. It also refreshes your skills, which do not update automatically.
-
-The core profile includes [openspec-lld](../reference/skills.md#openspec-lld) for optional low-level design reviews. New projects get it with `openspec init`. If you use a custom profile, select `lld` in `openspec config profile` before updating.
 
 - **Global skills:** run `openspec update` once outside your projects.
 - **Project-local skills:** run `openspec update` in each project that keeps its own skills.

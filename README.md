@@ -117,9 +117,19 @@ Solo, OpenSpec keeps you and your AI honest on a single repo. On a team, the har
 
 ## Quick Start
 
-**Using this fork with Antigravity or Codex?** Follow the [native LLD installation guide](docs/installation.md#install-this-fork-with-native-lld) to build the CLI from this repository. The upstream installers below may lack this fork's changes.
+### Install this fork with LLD in one project
 
-Once this build is on your PATH, run `openspec init --tools antigravity,codex` in your project and restart your IDE. Use `/openspec-lld add-auth` in Antigravity or `$openspec-lld add-auth` in Codex CLI, replacing `add-auth` with your change name.
+Run these commands in the project that will use OpenSpec. You'll need Git, npm, Node.js 22.20.0 or newer, and a `package.json`.
+
+```bash
+npm install --save-dev git+https://github.com/Vijendra07Kulhade/OpenSpec.git#main
+npx openspec --version
+npx openspec init --scope project --tools antigravity,codex
+```
+
+Check for `.agents/skills/openspec-lld/SKILL.md` and restart your IDE. After approving a change's specs, try `$openspec-lld add-auth` in Codex CLI or `/openspec-lld add-auth` in Antigravity. Replace `add-auth` with your change name.
+
+See [local setup and updates](docs/installation.md#install-this-fork-with-native-lld) for single-tool installs, custom profiles and agent setup. The upstream installers below may lack this fork's LLD skill.
 
 ### Upstream installation
 
@@ -143,8 +153,6 @@ Then navigate to your project directory and initialize:
 cd your-project
 openspec init
 ```
-
-This fork's default core profile includes `openspec-lld` for optional low-level design reviews. After approving a change's specs, ask your assistant to “Use openspec-lld to review add-auth.” It writes `lld-contract.md` in the change folder and stops for review. Existing core installations get the skill with `openspec update`.
 
 > **Want your AI to do it?** Paste the [setup prompt](https://openspec.dev/docs/installation#install-with-your-ai-assistant) into your coding assistant — it installs the CLI, runs `openspec init`, and verifies the result.
 
@@ -193,7 +201,9 @@ AI coding assistants are powerful but unpredictable when requirements live only 
 
 ## Updating OpenSpec
 
-**Upgrade the CLI**
+For this fork, follow [Update the local installation](docs/installation.md#update-the-local-installation).
+
+**Upgrade the upstream CLI**
 
 With the standalone install, run `openspec install`. If you installed with npm:
 

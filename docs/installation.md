@@ -2,6 +2,47 @@
 
 ## Install this fork with native LLD
 
+Install the CLI and the `openspec-lld` skill in the project where you want to use them. You need Git, npm and Node.js 22.20.0 or newer.
+
+**1. Install and initialize.** Open a terminal in the target project. If it has no `package.json`, run `npm init -y` first. For one tool, replace `antigravity,codex` with `antigravity` or `codex`.
+
+```bash
+npm install --save-dev git+https://github.com/Vijendra07Kulhade/OpenSpec.git#main
+npx openspec --version
+npx openspec init --scope project --tools antigravity,codex
+```
+
+The first command saves the fork as a development dependency under its package name, `@fission-ai/openspec`. Commit `package.json` and `package-lock.json` so teammates can install the same revision with `npm ci`.
+
+**2. Check the skill.** The default core profile creates `.agents/skills/openspec-lld/SKILL.md`. If you use a custom profile, select `lld` in `npx openspec config profile` and run `npx openspec update`.
+
+**3. Start your agent.** Restart your IDE to reload skills. The skills call `openspec` directly. If your agent can't find it or uses a global copy, add the project's `node_modules/.bin` to the front of its PATH. For a terminal session, run the command for your shell from the project root before launching the agent.
+
+macOS or Linux
+
+```bash
+export PATH="$PWD/node_modules/.bin:$PATH"
+```
+
+PowerShell
+
+```powershell
+$env:Path = "$PWD\node_modules\.bin;$env:Path"
+```
+
+After approving a change's specs, [review its low-level design](#review-a-low-level-design).
+
+### Update the local installation
+
+From the project root, update the fork and refresh the generated skills.
+
+```bash
+npm update @fission-ai/openspec
+npx openspec update
+```
+
+### Install this fork globally
+
 Use Node.js 22.20.0 or newer with npm and Git. The commands below build this repository and link the resulting CLI into your global npm bin directory. Keep the checkout in place while using the link.
 
 ```bash
@@ -28,6 +69,8 @@ The core profile includes LLD. If you use a custom profile, select `lld` with `o
 To refresh this fork, run `git pull --ff-only` in the OpenSpec checkout and repeat the pnpm install step. Then run `openspec update` in the target project. To add Antigravity to a Codex-only setup, run the matching init command above with both tool IDs.
 
 ## Install
+
+The remaining installers use upstream OpenSpec. For this fork’s LLD skill, use the [local installation](#install-this-fork-with-native-lld) above.
 
 OpenSpec is a single file. It needs no Node.js or anything else (on Alpine Linux, first run `apk add libstdc++ libgcc`).
 
@@ -287,7 +330,7 @@ openspec init
 
 ### Review a low-level design
 
-The default core profile installs `openspec-lld` automatically. For an existing installation, run `openspec update`. If you use a custom profile, select `lld` in `openspec config profile` before updating.
+Use [this fork’s core profile](#install-this-fork-with-native-lld) for `openspec-lld`.
 
 After approving a change's specs, use `$openspec-lld add-auth` in Codex or `/openspec-lld add-auth` in tools with slash-style skills. Replace `add-auth` with your change name. The skill writes `lld-contract.md` in the change folder and pauses for review. Propose and Apply still work without an LLD.
 
