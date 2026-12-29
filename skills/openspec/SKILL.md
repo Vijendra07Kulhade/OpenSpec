@@ -1,13 +1,13 @@
 ---
 name: openspec
-description: The starting point for anything OpenSpec. Use for any edit to openspec/config.yaml, even a single rule. Use when the user asks for OpenSpec work without naming a skill, is unsure how to do something in OpenSpec, asks where a change stands or what to do next, or asks for several OpenSpec steps at once. Also use when the user says "openspec" and no more specific OpenSpec skill fits.
+description: The starting point for anything OpenSpec. Use for any edit to spec/config.yaml, even a single rule. Use when the user asks for OpenSpec work without naming a skill, is unsure how to do something in OpenSpec, asks where a change stands or what to do next, or asks for several OpenSpec steps at once. Also use when the user says "openspec" and no more specific OpenSpec skill fits.
 allowed-tools: Bash(openspec:*)
 license: MIT
 compatibility: Requires openspec CLI.
 metadata:
   author: openspec
   version: "1.0"
-  references: "0d38a532e6f8"
+  references: "62eb5e5002d4"
 ---
 
 OpenSpec helps people and coding agents agree on what software should do, and keeps that agreement true as the code changes. Each change is planned as an update to the specs, reviewed before code is written, and merged into them once it is built.
@@ -16,9 +16,11 @@ Use the reference or workflow skill that matches the request.
 
 **How OpenSpec fits together**
 
-- `openspec/specs/` says how the system behaves today.
-- `openspec/changes/<name>/` holds one planned change: its proposal, spec updates, design and tasks.
-- A change usually goes: explore (optional), propose, apply, verify (optional), archive. Archiving updates the specs and moves the change to `openspec/changes/archive/`.
+Use the paths returned by the CLI. Examples use `spec/` for new projects. In an existing `openspec/` project use that directory throughout. If both qualify, stop and preview `openspec consolidate`.
+
+- `spec/specs/` says how the system behaves today.
+- `spec/changes/<name>/` holds one planned change: its proposal, spec updates, design and tasks.
+- A change usually goes: explore (optional), propose, apply, verify (optional), archive. Archiving updates the specs and moves the change to `spec/changes/archive/`.
 
 **Project check:** General help, setup, and troubleshooting (`references/answers.md`) do not require a project root. For project-specific requests, check the root before answering, deciding whether OpenSpec applies, or choosing a workflow: run `openspec list --json` (with `--store <id>` when a store is selected). Read the JSON even if the command exits non-zero.
 
@@ -26,19 +28,19 @@ If an OpenSpec JSON error has `recovery: agent`, follow its `fix`, tell the user
 
 If `root` is an object, continue. If `"root": null`, check the status before assuming the project is uninitialized. Commands such as `openspec new change` can create a root as a side effect.
 
-If `"root": null` and a `status` error message starts with `Declared in` or `Invalid store declaration in` and names this project's `openspec/config.yaml` (or `config.yml`), the project uses OpenSpec but its declared store cannot be resolved. Stop and show the user that error's `message` and `fix`. Do not follow the branches below.
+If `"root": null` and a `status` error message starts with `Declared in` or `Invalid store declaration in` and names this project's `spec/config.yaml` or `openspec/config.yaml` (or `config.yml`), the project uses OpenSpec but its declared store cannot be resolved. Stop and show the user that error's `message` and `fix`. Do not follow the branches below.
 
 Otherwise, with no root, what happens next depends on how this workflow was reached:
 
 - **Auto-selected**: you chose this workflow yourself, without the user naming OpenSpec, naming this skill, or invoking this skill by name. Stop using OpenSpec and answer the request normally, as you would with no OpenSpec installed. Do not ask them to set anything up and do not mention OpenSpec setup.
 - **Explicit OpenSpec request**: the user named OpenSpec, named this skill, or invoked this skill by name. Stop and ask how to proceed: set this project up (`openspec init`), target a store they already have (`--store <id>`), or continue without OpenSpec for this request. Wait for their answer.
 
-In both branches, never create the root as a side effect: do not run `openspec init` until the user asks for it, do not hand-create `openspec/` files, and do not let a command create it.
+In both branches, never create the root as a side effect: do not run `openspec init` until the user asks for it, do not hand-create `spec/` or `openspec/` files, and do not let a command create it.
 
 **Read the matching reference**
 
 - Status or next steps → `references/where-things-stand.md`
-- Writing or editing project guidance in `openspec/config.yaml` or `config.yml` → `references/project-config.md`
+- Writing or editing project guidance in `spec/config.yaml` or `config.yml` → `references/project-config.md`
 - General help, setup, lifecycle actions or troubleshooting → `references/answers.md`
 
 **Pick the skill**

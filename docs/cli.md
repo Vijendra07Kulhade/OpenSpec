@@ -89,7 +89,7 @@ openspec init [path] [options]
 ```
 
 Use `--language <language>` to add a language instruction to a new project's
-`openspec/config.yaml`. For an existing project, edit the config's `context`
+`spec/config.yaml`. For an existing project, edit the config's `context`
 field so OpenSpec never overwrites project-specific guidance.
 
 **Arguments:**
@@ -146,7 +146,7 @@ openspec init --force
 **What it creates:**
 
 ```
-openspec/
+spec/
 ├── specs/              # Your specifications (source of truth)
 ├── changes/            # Proposed changes
 └── config.yaml         # Project configuration
@@ -157,6 +157,25 @@ openspec/
 .agents/skills/         # Shared skills for AGENTS.md-compatible tools (if agents selected)
 ... (other tool configs)
 ```
+
+---
+
+### `openspec consolidate`
+
+New projects use `spec/`. Existing projects using `openspec/` work in place. From a subdirectory the CLI selects the nearest project. It recognizes a directory by a `config.yaml` or `config.yml` file, a `specs/` directory, or a `changes/` directory. When both layouts qualify in the same project, ordinary commands stop and report both paths.
+
+Run these commands from the project root or pass the project directory as the optional path. Upgrade all clients first. Older versions may look only in `openspec/` and create a second directory.
+
+```sh
+openspec consolidate
+openspec consolidate --apply
+```
+
+The first command previews additions, identical files and conflicts without writing. Review the plan and resolve conflicting files by hand. Different contents at one path, case collisions, conflicting YAML aliases and file versus directory collisions block the merge. Store pointers, local checkout state, nested Git repositories and symbolic links need separate handling.
+
+Pause other writers before applying. The CLI rechecks both directories, stages their union, and moves the originals to a private `.openspec-backup-*` directory beside the project. The parent must be writable and on the same filesystem. The CLI reports the backup location. Protect it like the project because configuration may contain sensitive data. The merged files live under `spec/`, including archived changes and hidden metadata.
+
+To undo, save subsequent work and move the merged directory aside. Restore `original-spec` as `spec/` and `original-openspec` as `openspec/`. This restores the original ambiguity. If interrupted, check `.openspec-consolidate.lock/backup` for the backup path. Restore any missing originals and verify both trees before removing the lock.
 
 ---
 
@@ -307,8 +326,8 @@ openspec store setup team-context --path ~/openspec/team-context --no-init-git -
 
 Register an existing local store folder. During the stores beta, a root may be
 registered before any changes exist, specs have been applied, or changes have
-been archived; in that case `openspec/changes/`, `openspec/specs/`, and
-`openspec/changes/archive/` may be absent until normal commands create them.
+been archived; in that case `spec/changes/`, `spec/specs/`, and
+`spec/changes/archive/` may be absent until normal commands create them.
 A config-only repo that declares `store: <id>` remains a pointer to another
 store and is not registered as a store root unless that pointer is removed.
 
@@ -369,7 +388,7 @@ Doctor is diagnostic-only; it reports missing roots, metadata mismatches, and in
 
 ### Referencing stores from a project
 
-A project repo can declare which stores its work draws on in `openspec/config.yaml`:
+A project repo can declare which stores its work draws on in `spec/config.yaml`:
 
 ```yaml
 schema: spec-driven
@@ -403,10 +422,10 @@ Recording a remote is not sync: OpenSpec never clones, pulls, or pushes a store 
 
 ### Declaring a default store
 
-A repo whose planning is fully externalized — no local `openspec/specs/` or `openspec/changes/` — can declare its store once instead of passing `--store` on every command:
+A repo whose planning is fully externalized — no local `spec/specs/` or `spec/changes/` — can declare its store once instead of passing `--store` on every command:
 
 ```yaml
-# openspec/config.yaml (the only file under openspec/)
+# spec/config.yaml (the only file under spec/)
 store: team-context
 ```
 
@@ -434,7 +453,7 @@ openspec context [--store <id>] [--json] [--code-workspace <path> [--force]]
 
 The JSON brief is agent-consumable (each available referenced store carries its fetch recipe; unresolved members carry the same fixes instructions and doctor show). `--code-workspace` additionally writes a VS Code workspace file containing the root plus the available referenced stores (`ref:<id>` folders) — the one write this command performs, refused without `--force` if the file exists. Unavailable members are reported, never guessed at.
 
-"Working context" is the assembled set; the `context:` field in `openspec/config.yaml` is project background injected into instructions — two different things. `openspec doctor` answers whether the set is healthy; `openspec context` answers what the set is.
+"Working context" is the assembled set; the `context:` field in `spec/config.yaml` is project background injected into instructions — two different things. `openspec doctor` answers whether the set is healthy; `openspec context` answers what the set is.
 
 ## Personal worksets
 
@@ -707,7 +726,7 @@ openspec archive update-ci-config --skip-specs
 **Retire a capability:** Add the retirement marker to the change metadata:
 
 ```yaml
-# openspec/changes/retire-legacy/.openspec.yaml
+# spec/changes/retire-legacy/.openspec.yaml
 schema: spec-driven
 retire_capabilities: true
 ```
@@ -723,7 +742,7 @@ yours. OpenSpec never reads, writes or reports it, so `openspec validate
 --strict` stays green on a change that carries tool-specific data:
 
 ```yaml
-# openspec/changes/add-dark-mode/.openspec.yaml
+# spec/changes/add-dark-mode/.openspec.yaml
 schema: spec-driven
 x-tracker: SB-5497
 x-jiraKey: ABC-1
@@ -745,8 +764,8 @@ tells you to add it.
 1. Validates the change (unless `--no-validate`)
 2. Prompts for confirmation (unless `--yes`)
 3. Claims the archive destination before changing any main spec
-4. Validates and merges the active delta specs into `openspec/specs/` — a capability whose last requirement the change removes is retired, and its spec file deleted, but only when the change's `.openspec.yaml` declares `retire_capabilities: true` next to its `schema:`
-5. Moves the change folder to `openspec/changes/archive/YYYY-MM-DD-<name>/`
+4. Validates and merges the active delta specs into `spec/specs/` — a capability whose last requirement the change removes is retired, and its spec file deleted, but only when the change's `.openspec.yaml` declares `retire_capabilities: true` next to its `schema:`
+5. Moves the change folder to `spec/changes/archive/YYYY-MM-DD-<name>/`
 6. If a spec mutation or final move fails before a complete archive is secured, restores the specs and leaves or returns the change at its active path
 7. If a verified fallback copy completes but staged-source cleanup fails, retains the complete archive and committed spec state for recovery
 
@@ -1060,7 +1079,7 @@ openspec schema init rapid \
 **What it creates:**
 
 ```
-openspec/schemas/<name>/
+spec/schemas/<name>/
 ├── schema.yaml           # Schema definition
 └── templates/
     ├── proposal.md       # Template for each artifact
@@ -1172,7 +1191,7 @@ spec-driven resolves from: package
 
 **Schema precedence:**
 
-1. Project: `openspec/schemas/<name>/`
+1. Project: `spec/schemas/<name>/`
 2. User: `~/.local/share/openspec/schemas/<name>/`
 3. Package: Built-in schemas
 

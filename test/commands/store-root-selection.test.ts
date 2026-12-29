@@ -671,9 +671,9 @@ operations:
       // Naming the directory it created is the point: the reader has to know
       // what to delete if this was not the project they meant. The path is
       // relative to where the command ran, so it reads the same on Windows.
-      expect(firstOutput).toContain('created at openspec/.');
+      expect(firstOutput).toContain('created at spec/.');
       expect(firstOutput).toContain('openspec init');
-      expect(fs.existsSync(path.join(appRepo, 'openspec', 'changes', 'adopt-me'))).toBe(true);
+      expect(fs.existsSync(path.join(appRepo, 'spec', 'changes', 'adopt-me'))).toBe(true);
 
       // The root exists now, so the notice must not repeat on every change.
       const second = await runCLI(['new', 'change', 'already-adopted'], {
@@ -699,12 +699,12 @@ operations:
         env: isolatedEnv,
       });
       expect(created.exitCode).toBe(0);
-      expect(created.stdout + created.stderr).toContain('created at openspec/.');
+      expect(created.stdout + created.stderr).toContain('created at spec/.');
 
-      expect(fs.existsSync(path.join(nested, 'openspec', 'changes', 'adopt-the-subdir'))).toBe(
+      expect(fs.existsSync(path.join(nested, 'spec', 'changes', 'adopt-the-subdir'))).toBe(
         true
       );
-      expect(fs.existsSync(path.join(appRepo, 'openspec'))).toBe(false);
+      expect(fs.existsSync(path.join(appRepo, 'spec'))).toBe(false);
     });
 
     it('keeps the notice out of JSON output', async () => {

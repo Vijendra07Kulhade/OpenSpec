@@ -1,3 +1,4 @@
+import { projectDirName } from '../core/project-dir.js';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -401,7 +402,7 @@ async function prepareDefaultConfigUpdate(
 ): Promise<PreparedConfigUpdate> {
   const configPath =
     resolveConfigFilePath(projectRoot) ??
-    path.join(projectRoot, 'openspec', 'config.yaml');
+    path.join(projectRoot, projectDirName(projectRoot), 'config.yaml');
   FileSystemUtils.assertProjectArtifactPath(projectRoot, configPath);
 
   if (fs.existsSync(configPath)) {

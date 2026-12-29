@@ -166,7 +166,7 @@ When you know what you want to build and just need to execute:
 ```text
 You: /opsx:new add-logout-button
 
-AI:  Created openspec/changes/add-logout-button/
+AI:  Created spec/changes/add-logout-button/
      Ready to create: proposal
 
 You: /opsx:ff
@@ -263,7 +263,7 @@ You: I'm working on add-dark-mode but got pulled into a bug fix
 
 You: /opsx:new fix-login-redirect
 
-AI:  Created openspec/changes/fix-login-redirect/
+AI:  Created spec/changes/fix-login-redirect/
 
 You: /opsx:ff
 
@@ -393,8 +393,8 @@ AI:  Archiving add-auth...
 
 You: Yes
 
-AI:  ✓ Synced specs to openspec/specs/auth/spec.md
-     ✓ Moved to openspec/changes/archive/2025-01-24-add-auth/
+AI:  ✓ Synced specs to spec/specs/auth/spec.md
+     ✓ Moved to spec/changes/archive/2025-01-24-add-auth/
 
      Change archived successfully.
 ```

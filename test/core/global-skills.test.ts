@@ -106,7 +106,7 @@ describe('skills installed for this machine', { timeout: 60_000 }, () => {
     const result = await cli(dir, 'init', '--tools', 'claude');
 
     expect(result.exitCode).toBe(0);
-    expect(await entries(dir)).toEqual(['openspec']);
+    expect(await entries(dir)).toEqual(['spec']);
     expect(await globalSkills()).toEqual(CORE_SKILLS);
   });
 
@@ -148,7 +148,7 @@ describe('skills installed for this machine', { timeout: 60_000 }, () => {
 
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toContain('8 skills in ~/.agents/skills/ for every project on this machine');
-    expect(await entries(dir)).toEqual(['openspec']);
+    expect(await entries(dir)).toEqual(['spec']);
     expect(await globalSkills()).toEqual(CORE_SKILLS);
     // Claude Code reads its own folder, so it gets each skill there too.
     expect(readFileSync(path.join(home, '.claude', 'skills', 'openspec-propose', 'SKILL.md'), 'utf8')).toBe(
@@ -253,7 +253,7 @@ describe('skills installed for this machine', { timeout: 60_000 }, () => {
     const result = await cli(second, 'init', '--tools', 'claude');
 
     expect(result.exitCode).toBe(0);
-    expect(await entries(second)).toEqual(['openspec']);
+    expect(await entries(second)).toEqual(['spec']);
   });
 
   it('honours a saved choice of project over a global install', async () => {
@@ -451,7 +451,7 @@ describe('skills installed for this machine', { timeout: 60_000 }, () => {
       await fs.writeFile(configFile, JSON.stringify({ ...JSON.parse(readFileSync(configFile, 'utf8')), profile: 'core' }));
       const next = await project('next');
       await cli(next, 'init', '--tools', 'claude');
-      expect(await entries(next)).toEqual(['openspec']);
+      expect(await entries(next)).toEqual(['spec']);
       expect(await globalSkills()).toEqual(CORE_SKILLS);
     });
 
@@ -668,7 +668,7 @@ describe('skills installed for this machine', { timeout: 60_000 }, () => {
       await cli(await project('first'), 'init', '--scope', 'global', '--tools', 'claude');
       const team = await project('team');
       await cli(team, 'init', '--scope', 'project', '--tools', 'claude');
-      await fs.writeFile(path.join(team, 'openspec/config.yaml'), 'schema: spec-driven\n');
+      await fs.writeFile(path.join(team, 'spec/config.yaml'), 'schema: spec-driven\n');
       await cli(team, 'config', 'set', 'workflows', '[]');
       await cli(team, 'config', 'set', 'profile', 'custom');
       const plan = JSON.parse((await cli(team, 'update', '--dry-run', '--json')).stdout);
@@ -685,7 +685,7 @@ describe('skills installed for this machine', { timeout: 60_000 }, () => {
       await cli(await project('first'), 'init', '--scope', 'global', '--tools', 'claude');
       const team = await project('team');
       await cli(team, 'init', '--scope', 'project', '--tools', 'claude');
-      const config = path.join(team, 'openspec/config.yaml');
+      const config = path.join(team, 'spec/config.yaml');
       await fs.writeFile(config, 'schema: spec-driven\n');
       await cli(team, 'config', 'set', 'workflows', '["propose","explore","apply","update","sync","archive","verify"]');
       await cli(team, 'config', 'set', 'profile', 'custom');
@@ -763,12 +763,12 @@ describe('skills installed for this machine', { timeout: 60_000 }, () => {
       const result = await cli(dir, 'init', '--scope', 'global');
 
       expect(result.exitCode).toBe(0);
-      expect(await entries(dir)).toEqual(['openspec']);
+      expect(await entries(dir)).toEqual(['spec']);
       expect(await globalSkills()).toEqual(CORE_SKILLS);
       // The next update treats it as a project that uses the global skills.
       const update = await cli(dir, 'update');
       expect(update.stdout).not.toContain('No configured tools found');
-      expect(await entries(dir)).toEqual(['openspec']);
+      expect(await entries(dir)).toEqual(['spec']);
     });
 
     it('keeps the project skills when the global install fails', async () => {
@@ -787,7 +787,7 @@ describe('skills installed for this machine', { timeout: 60_000 }, () => {
       await fs.rm(path.join(home, '.agents', 'skills'));
       const again = await cli(dir, 'init', '--scope', 'global');
       expect(again.exitCode).toBe(0);
-      expect(await entries(dir)).toEqual(['openspec']);
+      expect(await entries(dir)).toEqual(['spec']);
     });
 
     it("links the moved project's tools, even when the machine was set up for another tool", async () => {
@@ -798,7 +798,7 @@ describe('skills installed for this machine', { timeout: 60_000 }, () => {
       const result = await cli(dir, 'init', '--scope', 'global');
 
       expect(result.exitCode).toBe(0);
-      expect(await entries(dir)).toEqual(['openspec']);
+      expect(await entries(dir)).toEqual(['spec']);
       expect(existsSync(path.join(home, '.claude', 'skills', 'openspec-propose', 'SKILL.md'))).toBe(true);
     });
 
@@ -807,7 +807,7 @@ describe('skills installed for this machine', { timeout: 60_000 }, () => {
       await cli(await project('existing'), 'init', '--scope', 'global', '--tools', 'codex');
       const dir = await project('partial');
       await cli(dir, 'init', '--scope', 'project', '--tools', 'claude,github-copilot', '--copilot-cloud');
-      const files = ['openspec/config.yaml', '.github/workflows/copilot-setup-steps.yml', '.github/agents/openspec.agent.md',
+      const files = ['spec/config.yaml', '.github/workflows/copilot-setup-steps.yml', '.github/agents/openspec.agent.md',
         '.agents/skills/.openspec-target', ...CORE_SKILLS.map(name => `.agents/skills/${name}/SKILL.md`)];
       const before = files.map(file => readFileSync(path.join(dir, file), 'utf8'));
       await fs.mkdir(path.join(home, '.claude'));
@@ -821,7 +821,7 @@ describe('skills installed for this machine', { timeout: 60_000 }, () => {
       const retried = await cli(dir, 'init', '--scope', 'global', '--no-copilot-cloud');
       expect(retried.exitCode, retried.stderr).toBe(0);
       expect(existsSync(path.join(dir, '.agents/skills'))).toBe(false);
-      expect(readFileSync(path.join(dir, 'openspec/config.yaml'), 'utf8')).toContain('cloudAgent: false');
+      expect(readFileSync(path.join(dir, 'spec/config.yaml'), 'utf8')).toContain('cloudAgent: false');
     });
 
     it('refuses to move a project that has the Copilot cloud files, unless they are turned off', async () => {
@@ -857,10 +857,10 @@ describe('skills installed for this machine', { timeout: 60_000 }, () => {
       expect(existsSync(path.join(dir, '.agents', 'skills', 'openspec-propose', 'SKILL.md'))).toBe(true);
       expect(existsSync(path.join(workflows, 'openspec.agent.md'))).toBe(true);
       expect(existsSync(path.join(dir, '.github/workflows/copilot-setup-steps.yml'))).toBe(true);
-      expect(readFileSync(path.join(dir, 'openspec/config.yaml'), 'utf8')).toContain('cloudAgent: true');
+      expect(readFileSync(path.join(dir, 'spec/config.yaml'), 'utf8')).toContain('cloudAgent: true');
       expect(await globalSkills()).toEqual(CORE_SKILLS);
       expect((await cli(dir, 'init', '--scope', 'global', '--no-copilot-cloud')).exitCode).toBe(0);
-      expect(readFileSync(path.join(dir, 'openspec/config.yaml'), 'utf8')).toContain('cloudAgent: false');
+      expect(readFileSync(path.join(dir, 'spec/config.yaml'), 'utf8')).toContain('cloudAgent: false');
     });
 
     it('removes the command files 1.x wrote as well', async () => {
@@ -875,7 +875,7 @@ describe('skills installed for this machine', { timeout: 60_000 }, () => {
       const result = await cli(dir, 'init', '--scope', 'global');
 
       expect(result.exitCode).toBe(0);
-      expect(await entries(dir)).toEqual(['openspec']);
+      expect(await entries(dir)).toEqual(['spec']);
     });
 
     it('stops before removing anything when a command file was edited', async () => {

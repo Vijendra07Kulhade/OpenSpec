@@ -1,6 +1,6 @@
 import * as nodeFs from 'fs';
 import path from 'path';
-import { OPENSPEC_DIR_NAME } from '../core/project-dir.js';
+import { LEGACY_DIR_NAME, OPENSPEC_DIR_NAME } from '../core/project-dir.js';
 import { FileSystemUtils } from './file-system.js';
 
 /**
@@ -27,7 +27,7 @@ function findProjectRoot(specsRoot: string): string | null {
       return null;
     }
     if (
-      path.basename(current) === OPENSPEC_DIR_NAME &&
+      [OPENSPEC_DIR_NAME, LEGACY_DIR_NAME].includes(path.basename(current)) &&
       (below === 'specs' || below === 'changes')
     ) {
       return parent;

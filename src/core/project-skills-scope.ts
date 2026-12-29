@@ -1,3 +1,4 @@
+import { projectDirName } from './project-dir.js';
 /**
  * The team's choice to keep OpenSpec's skills in the repository, recorded as
  * `skillsScope: project` in `openspec/config.yaml`. It sits with the project's
@@ -39,7 +40,7 @@ export function keepsProjectSkills(projectPath: string): boolean {
 export async function rememberProjectSkills(projectPath: string): Promise<string | undefined> {
   const configPath = resolveConfigFilePath(projectPath);
   if (!configPath) {
-    const file = FileSystemUtils.resolveProjectArtifactPath(projectPath, 'openspec/config.yaml');
+    const file = FileSystemUtils.resolveProjectArtifactPath(projectPath, path.join(projectDirName(projectPath), 'config.yaml'));
     await writeFileAtomically(file, `schema: spec-driven\n${KEY}: project\n`, { mode: 0o666 & ~process.umask() });
     return file;
   }
@@ -80,7 +81,7 @@ export async function rememberProjectSkillsAndReport(projectPath: string): Promi
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     const config = resolveConfigFilePath(projectPath);
-    const file = config ? FileSystemUtils.toPosixPath(path.relative(projectPath, config)) : 'openspec/config.yaml';
+    const file = config ? FileSystemUtils.toPosixPath(path.relative(projectPath, config)) : path.join(projectDirName(projectPath), 'config.yaml');
     console.log(
       `Could not save the skills location in ${file}. ${reason}\n` +
       'Update may ask again. To keep skills in this repo, set "skillsScope: project" by hand.'

@@ -1,3 +1,4 @@
+import { projectDirName } from '../core/project-dir.js';
 import { Command, Option } from 'commander';
 import { createRequire } from 'module';
 import path from 'path';
@@ -271,6 +272,20 @@ function initToolsHelp(): string {
 }
 
 program
+  .command('consolidate [path]')
+  .description('Preview combining openspec/ and spec/ into spec/')
+  .option('--apply', 'Back up both directories and apply the merge')
+  .action(async (target = '.', options) => {
+    try {
+      const { consolidate } = await import('../commands/consolidate.js');
+      console.log(consolidate(target, options.apply));
+    } catch (error) {
+      console.error(error instanceof Error ? error.message : String(error));
+      process.exitCode = 1;
+    }
+  });
+
+program
   .command('init [path]')
   .description('Initialize OpenSpec in your project')
   .option('--tools <tools>', 'Configure all, none, or a comma-separated list of tool IDs')
@@ -505,7 +520,7 @@ program
         failurePayload: options?.specs ? { specs: [], root: null } : { changes: [], root: null },
         // Preserve the cwd fallback for pre-config.yaml projects. The resolver
         // still lets a registered/default store take precedence over it.
-        allowImplicitRoot: existsSync(path.join(process.cwd(), 'openspec', 'project.md')),
+        allowImplicitRoot: existsSync(path.join(process.cwd(), projectDirName(process.cwd()), 'project.md')),
       });
       if (!root) {
         return;

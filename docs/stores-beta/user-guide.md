@@ -7,13 +7,13 @@
 
 ## The problem this solves
 
-OpenSpec normally lives inside one code repo: an `openspec/` folder next to
+OpenSpec normally lives inside one code repo: a `spec/` folder next to
 your code, holding specs and changes for that repo.
 
 That stops fitting the moment your planning is bigger than one repo:
 
 - Your work spans several repos — one feature touches the API server, the
-  web app, and a shared library. Whose `openspec/` folder does the plan
+  web app, and a shared library. Whose `spec/` folder does the plan
   live in?
 - Your team plans before code exists, or plans things that never become
   code in *this* repo.
@@ -21,7 +21,7 @@ That stops fitting the moment your planning is bigger than one repo:
   version drifts, and your coding agent can't read it anyway.
 
 A **store** is the answer: a standalone repo whose whole job is planning.
-It has the same `openspec/` shape you already know — specs and changes —
+It has the same `spec/` shape you already know — specs and changes —
 plus a small identity file. You register it on your machine once, by name,
 and then every normal OpenSpec command can work in it from anywhere.
 
@@ -30,7 +30,7 @@ and then every normal OpenSpec command can work in it from anywhere.
 ```
             team-plans  (a store: planning in its own repo)
             ├── .openspec-store/store.yaml     identity: "I am team-plans"
-            └── openspec/
+            └── spec/
                 ├── specs/      what is true
                 └── changes/    what is in motion
                       ▲
@@ -75,7 +75,7 @@ openspec new change add-login --store team-plans
 
 ```
 Using OpenSpec root: team-plans (/Users/you/openspec/team-plans)
-Created change 'add-login' at /Users/you/openspec/team-plans/openspec/changes/add-login/
+Created change 'add-login' at /Users/you/openspec/team-plans/spec/changes/add-login/
 Schema: spec-driven
 Next: openspec status --change add-login --store team-plans
 ```
@@ -124,10 +124,10 @@ branches, pull requests, and review for free, because a store is an
 ordinary repo.
 
 **Connecting the team's code repos.** A code repo whose planning is fully
-externalized needs exactly one line, in `openspec/config.yaml`:
+externalized needs exactly one line, in `spec/config.yaml`:
 
 ```yaml
-# web-app/openspec/config.yaml
+# web-app/spec/config.yaml
 store: team-plans
 ```
 
@@ -215,7 +215,7 @@ rely on a planner remembering source it happened to inspect.
 
 ### How does implementation start in each repo?
 
-When no explicit `--store` or nearer `openspec/` root applies, a
+When no explicit `--store` or nearer `spec/` root applies, a
 `store: team-plans` pointer routes commands to that store. It does not split
 one store task list by the directory from which `apply` was invoked. OpenSpec
 currently does not route tasks to repos.
@@ -225,7 +225,7 @@ a local OpenSpec root and reference the central store instead of pointing at
 it:
 
 ```yaml
-# checkout-api/openspec/config.yaml (and likewise in checkout-web)
+# checkout-api/spec/config.yaml (and likewise in checkout-web)
 schema: spec-driven
 references:
   - team-plans
@@ -267,26 +267,26 @@ relationship without moving anyone's work.
    platform-reqs (store)                 api-server (code repo)
    owned by the platform team            owned by a product team
    ┌──────────────────────────┐          ┌──────────────────────────┐
-   │ openspec/specs/          │ ◀────────│ openspec/config.yaml     │
+   │ spec/specs/              │ ◀────────│ spec/config.yaml         │
    │   payments/spec.md       │ reads    │   references:            │
    │   auth/spec.md           │          │     - platform-reqs      │
-   │                          │          │ openspec/specs/          │
-   │ openspec/changes/        │          │   (their own designs)    │
-   │   platform work          │          │ openspec/changes/        │
+   │                          │          │ spec/specs/              │
+   │ spec/changes/            │          │   (their own designs)    │
+   │   platform work          │          │ spec/changes/            │
    │                          │          │   (their own work)       │
    │                          │          └──────────────────────────┘
    └──────────────────────────┘
 ```
 
 **The product team declares what it draws on** in its repo's
-`openspec/config.yaml`:
+`spec/config.yaml`:
 
 ```yaml
 references:
   - platform-reqs
 ```
 
-References are read-only context. The repo keeps its own `openspec/` root;
+References are read-only context. The repo keeps its own `spec/` root;
 work stays there. What changes: `openspec instructions` in that repo now
 includes an index of the referenced store's specs — each with a one-line
 summary and the exact fetch command (`openspec show <spec-id> --type spec
@@ -395,7 +395,7 @@ Every normal command resolves its root the same way, in this order:
 
 ```
 1. --store <id>          you said so explicitly        → that store
-2. nearest openspec/     a real planning root here     → this repo
+2. nearest spec/         a real planning root here     → this repo
    (walking up from cwd)
 3. store: pointer        config.yaml declares a store  → that store
 4. defaultStore          global config sets a machine  → that store
@@ -420,11 +420,11 @@ tells you which case you're in.
   a store. A stale checkout shows stale specs until *you* pull; references are
   indexed live from whatever is on disk.
 - **Empty planning folders can be absent.** A new store may not have
-  `openspec/changes/`, `openspec/specs/`, or `openspec/changes/archive/` in Git
+  `spec/changes/`, `spec/specs/`, or `spec/changes/archive/` in Git
   yet. That is accepted during the beta; those folders appear once normal
   commands create files for them.
 - **Pointer repos stay pointers.** A config-only repo whose
-  `openspec/config.yaml` declares `store: <id>` is treated as externalized
+  `spec/config.yaml` declares `store: <id>` is treated as externalized
   planning, not as a store checkout to register. Remove the `store:` line first
   if you intentionally want to convert that repo into a local store root.
 - **Some commands stay where they are.** `templates` and the
@@ -446,7 +446,7 @@ tells you which case you're in.
 
 | What | Where | Shared? |
 |---|---|---|
-| A store's planning | `<store>/openspec/` (specs, changes) | Yes — commit and push it |
+| A store's planning | `<store>/spec/` (specs, changes) | Yes — commit and push it |
 | A store's identity | `<store>/.openspec-store/store.yaml` | Yes — committed with the store |
 | The store registry | `<data dir>/openspec/stores/registry.yaml` | No — this machine only |
 | Worksets | `<data dir>/openspec/worksets/` | No — this machine only |

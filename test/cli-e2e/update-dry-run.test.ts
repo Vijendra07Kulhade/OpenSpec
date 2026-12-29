@@ -72,7 +72,7 @@ describe('openspec update --dry-run --json over a pipe', () => {
 
     const explicit = await runCLI(['init', '--tools', 'claude', '--scope', 'project'], { cwd: project, env });
     expect(explicit.exitCode).toBe(0);
-    expect(explicit.stdout).toContain('Commit openspec/config.yaml');
+    expect(explicit.stdout).toContain('Commit spec/config.yaml');
     const saved = await runCLI(['update', '--dry-run', '--json'], { cwd: project, env });
     expect(saved.exitCode).toBe(0);
     expect(JSON.parse(saved.stdout).asks).toBe(false);

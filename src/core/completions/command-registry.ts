@@ -2,6 +2,14 @@ import { COMMON_FLAGS } from './shared-flags.js';
 import type { CommandDefinition } from './types.js';
 export const COMMAND_REGISTRY: CommandDefinition[] = [
   {
+    name: 'consolidate',
+    description: 'Preview combining openspec/ and spec/ into spec/',
+    acceptsPositional: true,
+    positionalType: 'path',
+    positionals: [{ name: 'path', type: 'path', optional: true }],
+    flags: [{ name: 'apply', description: 'Back up both directories and apply the merge' }],
+  },
+  {
     name: 'init',
     description: 'Initialize OpenSpec in your project',
     acceptsPositional: true,

@@ -1,3 +1,4 @@
+import { projectDirName, existingProjectDir } from './project-dir.js';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
@@ -18,14 +19,6 @@ export interface ResolvePlanningHomeOptions {
 }
 
 const REPO_DEFAULT_SCHEMA = 'spec-driven';
-
-function pathExistsAsDirectory(candidatePath: string): boolean {
-  try {
-    return fs.statSync(candidatePath).isDirectory();
-  } catch {
-    return false;
-  }
-}
 
 function getSearchStartDirectory(startPath: string): string {
   const resolved = path.resolve(startPath);
@@ -58,7 +51,7 @@ function findNearestAncestor(startPath: string, predicate: (dirPath: string) => 
 
 export function findRepoPlanningRootSync(startPath = process.cwd()): string | null {
   return findNearestAncestor(startPath, (dirPath) =>
-    pathExistsAsDirectory(path.join(dirPath, 'openspec'))
+    existingProjectDir(dirPath) !== undefined
   );
 }
 
@@ -66,7 +59,7 @@ function repoPlanningHome(repoRoot: string): PlanningHome {
   return {
     kind: 'repo',
     root: repoRoot,
-    changesDir: path.join(repoRoot, 'openspec', 'changes'),
+    changesDir: path.join(repoRoot, projectDirName(repoRoot), 'changes'),
     defaultSchema: REPO_DEFAULT_SCHEMA,
   };
 }

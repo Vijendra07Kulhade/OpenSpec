@@ -5,6 +5,7 @@
  * This is the unified setup command that replaces both the old init and experimental commands.
  */
 
+import { projectDirName, initDirName } from './project-dir.js';
 import path from 'path';
 import chalk from 'chalk';
 import ora from 'ora';
@@ -20,7 +21,7 @@ import {
 } from './project-config.js';
 import { findRepoPlanningRootSync } from './planning-home.js';
 import { resolveOpenSpecRoot } from './root-selection.js';
-import { ANCHORED_OPENSPEC_DIRS, ensureDirectoryAnchor } from './openspec-root.js';
+import { anchoredDirs, ensureDirectoryAnchor } from './openspec-root.js';
 import { getSkillReferenceTransformer, transformToSkillReferences, usesNaturalLanguageSkillReferences } from '../utils/command-references.js';
 import {
   installerAgent,
@@ -28,7 +29,6 @@ import {
   SKILL_LINKED_TOOL_IDS,
   getUniversalTool,
   universalToolFallbackHint,
-  OPENSPEC_DIR_NAME,
   AIToolOption,
   resolveToolIdAlias,
 } from './config.js';
@@ -189,7 +189,7 @@ export class InitCommand {
 
   async execute(targetPath: string): Promise<void> {
     const projectPath = FileSystemUtils.canonicalizeExistingPath(targetPath);
-    const openspecDir = OPENSPEC_DIR_NAME;
+    const openspecDir = initDirName(projectPath);
     const openspecPath = path.join(projectPath, openspecDir);
 
     // Validation happens silently in the background
@@ -1099,7 +1099,7 @@ export class InitCommand {
   }
 
   private async writeGitkeepFiles(openspecPath: string): Promise<void> {
-    for (const relativeDir of ANCHORED_OPENSPEC_DIRS) {
+    for (const relativeDir of anchoredDirs(path.dirname(openspecPath))) {
       await ensureDirectoryAnchor(path.dirname(openspecPath), relativeDir);
     }
   }
@@ -1306,11 +1306,11 @@ export class InitCommand {
         FileSystemUtils.assertProjectArtifactPath(projectPath, configPath);
       } catch (error) {
         const reason = error instanceof Error ? `: ${error.message}` : '';
-        throw new Error(`Cannot create openspec/config.yaml for --language${reason}`);
+        throw new Error(`Cannot create ${path.basename(openspecPath)}/config.yaml for --language${reason}`);
       }
       if (!(await FileSystemUtils.canWriteFile(configPath))) {
         throw new Error(
-          'Cannot create openspec/config.yaml for --language: the destination is not writable.'
+          `Cannot create ${path.basename(openspecPath)}/config.yaml for --language: the destination is not writable.`
         );
       }
       return;
@@ -1347,7 +1347,7 @@ export class InitCommand {
     } catch (error) {
       if (this.language) {
         const reason = error instanceof Error ? `: ${error.message}` : '';
-        throw new Error(`Failed to create openspec/config.yaml for --language${reason}`);
+        throw new Error(`Failed to create ${path.basename(openspecPath)}/config.yaml for --language${reason}`);
       }
       return 'skipped';
     }
@@ -1466,13 +1466,13 @@ export class InitCommand {
 
     // Config status
     if (configStatus === 'created') {
-      console.log(`Config: openspec/config.yaml (schema: ${DEFAULT_SCHEMA})`);
+      console.log(`Config: ${projectDirName(projectPath)}/config.yaml (schema: ${DEFAULT_SCHEMA})`);
     } else if (configStatus === 'exists') {
       // Show actual filename (config.yaml or config.yml)
-      const configYaml = path.join(projectPath, OPENSPEC_DIR_NAME, 'config.yaml');
-      const configYml = path.join(projectPath, OPENSPEC_DIR_NAME, 'config.yml');
+      const configYaml = path.join(projectPath, projectDirName(projectPath), 'config.yaml');
+      const configYml = path.join(projectPath, projectDirName(projectPath), 'config.yml');
       const configName = fs.existsSync(configYaml) ? 'config.yaml' : fs.existsSync(configYml) ? 'config.yml' : 'config.yaml';
-      console.log(`Config: openspec/${configName} (exists)`);
+      console.log(`Config: ${projectDirName(projectPath)}/${configName} (exists)`);
     } else {
       console.log(chalk.dim(`Config: skipped (non-interactive mode)`));
     }

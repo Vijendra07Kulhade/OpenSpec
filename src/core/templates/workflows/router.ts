@@ -5,6 +5,7 @@
  * holds no workflow steps of its own. What it needs only sometimes lives in
  * its `references/` files.
  */
+import { LAYOUT_GUIDANCE } from './store-selection.js';
 import type { SkillTemplate } from '../types.js';
 import { PROJECT_CONFIG_REFERENCE } from './project-config.js';
 import { ROUTER_PROJECT_ROOT_GUARD } from './project-root.js';
@@ -29,10 +30,12 @@ Check an answer against the CLI's own help (\`openspec <command> --help\`) befor
 
 ## Where things live
 
-- \`openspec/specs/<capability>/spec.md\`: how the system behaves today, as requirements with scenarios.
-- \`openspec/changes/<name>/\`: one planned change. Usually \`proposal.md\`, \`specs/\` (the spec updates), \`design.md\` (optional), and \`tasks.md\`.
-- \`openspec/changes/archive/\`: finished changes.
-- \`openspec/config.yaml\`: the project's schema, workflow guidance, and linked presets.
+${LAYOUT_GUIDANCE}
+
+- \`spec/specs/<capability>/spec.md\`: how the system behaves today, as requirements with scenarios.
+- \`spec/changes/<name>/\`: one planned change. Usually \`proposal.md\`, \`specs/\` (the spec updates), \`design.md\` (optional), and \`tasks.md\`.
+- \`spec/changes/archive/\`: finished changes.
+- \`spec/config.yaml\`: the project's schema, workflow guidance, and linked presets.
 
 ## Checking things
 
@@ -52,7 +55,7 @@ Check an answer against the CLI's own help (\`openspec <command> --help\`) befor
 
 ### Set up checks and actions
 
-Configure \`lifecycle\` in the project's \`openspec/config.yaml\`, or in the selected store's config. Define each action under \`actions\` with \`instructions\` and an optional \`title\` and \`description\`. Under \`triggers\`, add \`on\`, \`action\` (the action ID), and \`mode\`.
+Configure \`lifecycle\` in the project's \`spec/config.yaml\`, or in the selected store's config. Define each action under \`actions\` with \`instructions\` and an optional \`title\` and \`description\`. Under \`triggers\`, add \`on\`, \`action\` (the action ID), and \`mode\`.
 
 Choose \`on\` based on when the user wants the action to run. Use \`change.create.before\` or \`change.create.completed\` for creation, \`change.apply.before\` or \`change.apply.completed\` for implementation, and \`change.archive.before\` or \`change.archive.completed\` for archiving. Create completes before the first planning artifact. Use \`auto\` to run the action automatically or \`suggest\` to ask first.
 
@@ -71,23 +74,25 @@ A store is a separate OpenSpec repository registered on this machine, for specs 
 export function getRouterSkillTemplate(): SkillTemplate {
   return {
     name: ROUTER_SKILL_NAME,
-    description: 'The starting point for anything OpenSpec. Use for any edit to openspec/config.yaml, even a single rule. Use when the user asks for OpenSpec work without naming a skill, is unsure how to do something in OpenSpec, asks where a change stands or what to do next, or asks for several OpenSpec steps at once. Also use when the user says "openspec" and no more specific OpenSpec skill fits.',
+    description: 'The starting point for anything OpenSpec. Use for any edit to spec/config.yaml, even a single rule. Use when the user asks for OpenSpec work without naming a skill, is unsure how to do something in OpenSpec, asks where a change stands or what to do next, or asks for several OpenSpec steps at once. Also use when the user says "openspec" and no more specific OpenSpec skill fits.',
     instructions: `OpenSpec helps people and coding agents agree on what software should do, and keeps that agreement true as the code changes. Each change is planned as an update to the specs, reviewed before code is written, and merged into them once it is built.
 
 Use the reference or workflow skill that matches the request.
 
 **How OpenSpec fits together**
 
-- \`openspec/specs/\` says how the system behaves today.
-- \`openspec/changes/<name>/\` holds one planned change: its proposal, spec updates, design and tasks.
-- A change usually goes: explore (optional), propose, apply, verify (optional), archive. Archiving updates the specs and moves the change to \`openspec/changes/archive/\`.
+${LAYOUT_GUIDANCE}
+
+- \`spec/specs/\` says how the system behaves today.
+- \`spec/changes/<name>/\` holds one planned change: its proposal, spec updates, design and tasks.
+- A change usually goes: explore (optional), propose, apply, verify (optional), archive. Archiving updates the specs and moves the change to \`spec/changes/archive/\`.
 
 ${ROUTER_PROJECT_ROOT_GUARD}
 
 **Read the matching reference**
 
 - Status or next steps → \`references/where-things-stand.md\`
-- Writing or editing project guidance in \`openspec/config.yaml\` or \`config.yml\` → \`references/project-config.md\`
+- Writing or editing project guidance in \`spec/config.yaml\` or \`config.yml\` → \`references/project-config.md\`
 - General help, setup, lifecycle actions or troubleshooting → \`references/answers.md\`
 
 **Pick the skill**

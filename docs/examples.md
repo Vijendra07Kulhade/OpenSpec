@@ -15,7 +15,7 @@ The whole thing is three commands. Propose, build, archive.
 ```text
 You: /opsx:propose add-logout-button
 
-AI:  Created openspec/changes/add-logout-button/
+AI:  Created spec/changes/add-logout-button/
      ✓ proposal.md — why and what
      ✓ specs/      — the new requirement and its scenarios
      ✓ design.md   — technical approach
@@ -37,8 +37,8 @@ AI:  Working through tasks...
 You: /opsx:archive
 
 AI:  Archiving add-logout-button...
-     ✓ Merged specs into openspec/specs/auth/spec.md
-     ✓ Moved to openspec/changes/archive/2026-06-22-add-logout-button/
+     ✓ Merged specs into spec/specs/auth/spec.md
+     ✓ Moved to spec/changes/archive/2026-06-22-add-logout-button/
      Done. Ready for the next change.
 ```
 
@@ -53,7 +53,7 @@ Bug fixes work exactly like features. The difference is in how you frame the pro
 ```text
 You: /opsx:propose fix-login-redirect-loop
 
-AI:  Created openspec/changes/fix-login-redirect-loop/
+AI:  Created spec/changes/fix-login-redirect-loop/
      The proposal captures the current broken behavior and the
      intended behavior. The delta spec MODIFIES the redirect
      requirement so it's now precise and testable.
@@ -104,7 +104,7 @@ You: I'm partway through add-dark-mode, but I need to fix a login bug now.
 
 You: /opsx:propose fix-login-redirect
 
-AI:  Created openspec/changes/fix-login-redirect/. Ready for implementation.
+AI:  Created spec/changes/fix-login-redirect/. Ready for implementation.
 
 You: /opsx:apply
 
@@ -173,7 +173,7 @@ Now you can scaffold and build incrementally:
 ```text
 You: /opsx:new add-2fa
 
-AI:  Created openspec/changes/add-2fa/. Ready to create: proposal.
+AI:  Created spec/changes/add-2fa/. Ready to create: proposal.
 
 You: /opsx:continue
 

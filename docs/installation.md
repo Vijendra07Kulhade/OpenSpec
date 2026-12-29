@@ -167,7 +167,7 @@ order, and stop where a step tells you to stop.
    you find and wait for my go-ahead; if you find nothing, say so and carry on
    without asking. An existing `openspec/` folder is not a problem — init
    refreshes it and leaves my specs and changes alone.
-   Confirm I'm in the right folder too: init creates `openspec/` wherever it
+   Confirm I'm in the right folder too: init creates `spec/` wherever it
    runs, including inside a monorepo package.
    Then run: openspec init --tools <ids>
 
@@ -307,13 +307,7 @@ On Nix: `nix profile remove OpenSpec`.
 
 The standalone binary also keeps, when that directory is writable, a copy of its built-in schemas under your OpenSpec data directory (`~/.local/share/openspec/binary-schemas` on macOS and Linux, `%LOCALAPPDATA%\openspec\binary-schemas` on Windows), which you can delete too.
 
-**2. Remove OpenSpec from a project (optional).** Delete the `openspec/` directory if you no longer want its specs and changes:
-
-```bash
-rm -rf openspec/
-```
-
-Think before you do this: `openspec/specs/` and `openspec/changes/archive/` are your record of how the system behaves and why it changed. If you might want that history, keep the folder (or keep it in git) even after uninstalling.
+**2. Remove OpenSpec from a project (optional).** Before deleting `spec/` or legacy `openspec/`, verify it contains only OpenSpec files. Keep a backup of the specifications and archived changes if you want to preserve the project's history.
 
 **3. Remove generated AI tool files (optional).** OpenSpec writes skill and command files into per-tool directories like `.claude/skills/openspec-*/`, `.cursor/commands/opsx-*`, and so on. Delete the `openspec-*` skills and `opsx-*` commands for whichever tools you configured. The exact paths per tool are listed in [Supported Tools](supported-tools.md).
 

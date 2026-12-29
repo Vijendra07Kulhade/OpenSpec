@@ -726,7 +726,7 @@ describe('resolveOpenSpecRoot', () => {
     function expectSuggests(error: RootSelectionError, id: string): void {
       expect(error.message).toContain(`matches the registered store "${id}"`);
       expect(error.message).toContain(`--store ${id}`);
-      expect(error.message).toContain(`"store: ${id}" to openspec/config.yaml`);
+      expect(error.message).toContain(`"store: ${id}" to spec/config.yaml`);
       expect(error.diagnostic.fix).toContain(`--store ${id}`);
     }
 

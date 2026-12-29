@@ -10,9 +10,9 @@ import {
   storePointerProblem,
 } from '../project-config.js';
 import {
-  ANCHORED_OPENSPEC_DIRS,
+  anchoredDirs,
   DIRECTORY_ANCHOR_FILE_NAME,
-  OPENSPEC_ROOT_DIR,
+  layout,
   ensureOpenSpecRoot,
   inspectOpenSpecRoot,
   rollbackCreatedPaths,
@@ -668,7 +668,7 @@ export async function setupPreparedStore(
     // be unhealthy. In a pre-existing repo the user owns the history, so
     // setup commits only what it created.
     const commitPathspecs = gitInitialized
-      ? [OPENSPEC_ROOT_DIR, STORE_METADATA_DIR_NAME]
+      ? [layout(storeRoot).dir, STORE_METADATA_DIR_NAME]
       : createdPaths
           .filter((entry) => entry.kind === 'file')
           .map((entry) => entry.relativePath);
@@ -783,7 +783,7 @@ export async function registerExistingStore(
         target: 'openspec.root',
         fix: isEmptyCloneSuspect
           ? 'If this is a store clone: commit and push the origin store, pull it into this clone, then rerun register.'
-          : 'Run openspec store setup for a new store, or point register at a checkout whose openspec/ files are present.',
+          : 'Run openspec store setup for a new store, or point register at a checkout whose OpenSpec files are present.',
       }
     );
   }
@@ -1195,7 +1195,7 @@ async function inspectStore(entry: {
         ));
       } else if (git.hasCommits === true) {
         const fragileDirs: string[] = [];
-        for (const relativeDir of ANCHORED_OPENSPEC_DIRS) {
+        for (const relativeDir of anchoredDirs(root)) {
           const dirKind = await pathKind(path.join(root, relativeDir));
           if (dirKind !== 'directory') continue;
           if ((await gitDirectoryHasTrackedFiles(root, relativeDir)) === false) {

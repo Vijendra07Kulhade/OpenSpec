@@ -23,10 +23,11 @@ import {
 import { formatZodIssues } from '../zod-issues.js';
 import { StoreError } from './errors.js';
 
+import { STORE_METADATA_DIR_NAME, STORE_METADATA_FILE_NAME } from './metadata-names.js';
+
 const fs = nodeFs.promises;
 
-export const STORE_METADATA_DIR_NAME = '.openspec-store';
-export const STORE_METADATA_FILE_NAME = 'store.yaml';
+export { STORE_METADATA_DIR_NAME, STORE_METADATA_FILE_NAME };
 export const STORES_DIR_NAME = 'stores';
 export const STORE_REGISTRY_FILE_NAME = 'registry.yaml';
 

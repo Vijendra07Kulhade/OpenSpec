@@ -1,6 +1,7 @@
+import { projectDirName } from '../project-dir.js';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { getSchemaDir, loadSchemaFromDir, listSchemasWithInfo } from './resolver.js';
+import { getPackageSchemasDir, getSchemaDir, loadSchemaFromDir, listSchemasWithInfo } from './resolver.js';
 import { ArtifactGraph } from './graph.js';
 import { detectCompleted } from './state.js';
 import {
@@ -298,7 +299,7 @@ export function loadChangeContext(
   options: LoadChangeContextOptions = {}
 ): ChangeContext {
   const changeDir = FileSystemUtils.canonicalizeExistingPath(
-    options.changeDir ?? path.join(projectRoot, 'openspec', 'changes', changeName)
+    options.changeDir ?? path.join(projectRoot, projectDirName(projectRoot), 'changes', changeName)
   );
 
   const preset = loadChangePreset(changeDir, projectRoot); // First, for its clearer errors.
@@ -385,6 +386,12 @@ export function generateInstructions(
   // Use projectRoot from context if not explicitly provided
   const effectiveProjectRoot = projectRoot ?? context.projectRoot;
 
+  // Only the bundled schema uses legacy examples as layout placeholders.
+  const bundled = path.dirname(context.schemaDir) === getPackageSchemasDir();
+  const render = (text: string) => bundled && effectiveProjectRoot
+    ? text.replaceAll('openspec/', projectDirName(effectiveProjectRoot) + '/')
+    : text;
+
   // Use the pre-read config when provided; otherwise read it here.
   let projectConfig = options.projectConfig ?? null;
   if (options.projectConfig === undefined && effectiveProjectRoot) {
@@ -441,7 +448,7 @@ export function generateInstructions(
     resolvedOutputPath: resolveArtifactOutputPath(context.changeDir, artifact.generates),
     existingOutputPaths: resolveArtifactOutputs(context.changeDir, artifact.generates),
     description: artifact.description,
-    instruction: artifact.instruction,
+    instruction: artifact.instruction && render(artifact.instruction),
     context: configContext,
     rules: configRules,
     ...(options.references !== undefined ? { references: options.references } : {}),
@@ -449,7 +456,7 @@ export function generateInstructions(
     ...(context.skippedArtifacts?.has(artifact.id)
       ? { skipped: true, warning: SKIP_SPECS_INSTRUCTIONS_WARNING }
       : {}),
-    template: templateContent,
+    template: render(templateContent),
     dependencies,
     unlocks,
   };

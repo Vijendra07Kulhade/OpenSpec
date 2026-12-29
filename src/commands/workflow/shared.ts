@@ -5,6 +5,7 @@
  * multiple artifact workflow commands.
  */
 
+import { projectDirName } from '../../core/project-dir.js';
 import chalk from 'chalk';
 import path from 'path';
 import {
@@ -169,7 +170,7 @@ export function getStatusIndicator(status: 'done' | 'skipped' | 'ready' | 'block
  */
 export async function getAvailableChanges(
   projectRoot: string,
-  changesDir = path.join(projectRoot, 'openspec', 'changes')
+  changesDir = path.join(projectRoot, projectDirName(projectRoot), 'changes')
 ): Promise<string[]> {
   const changesPath = changesDir;
   try {
@@ -218,7 +219,7 @@ function validateChangeLookupName(changeName: string): string | undefined {
 export async function validateChangeExists(
   changeName: string | undefined,
   projectRoot: string,
-  changesDir = path.join(projectRoot, 'openspec', 'changes'),
+  changesDir = path.join(projectRoot, projectDirName(projectRoot), 'changes'),
   hints: { newChangeHint?: string } = {}
 ): Promise<string> {
   // Hints must stay pasteable: callers with a selected store pass a

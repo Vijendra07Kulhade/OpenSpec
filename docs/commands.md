@@ -55,7 +55,7 @@ Create a new change and generate planning artifacts in one step. This is the def
 | `change-name-or-description` | No | Kebab-case name or plain-language change description |
 
 **What it does:**
-- Creates `openspec/changes/<change-name>/`
+- Creates `spec/changes/<change-name>/`
 - Generates artifacts needed before implementation (for `spec-driven`: proposal, specs, design, tasks)
 - Stops when the change is ready for `/opsx:apply`
 
@@ -63,7 +63,7 @@ Create a new change and generate planning artifacts in one step. This is the def
 ```text
 You: /opsx:propose add-dark-mode
 
-AI:  Created openspec/changes/add-dark-mode/
+AI:  Created spec/changes/add-dark-mode/
      ✓ proposal.md
      ✓ specs/ui/spec.md
      ✓ design.md
@@ -128,7 +128,7 @@ AI:  That's a decision worth keeping. Want me to start a change called
 
 You: Yes.
 
-AI:  Started openspec/changes/add-jwt-auth/. Say the word and I'll
+AI:  Started spec/changes/add-jwt-auth/. Say the word and I'll
      write the proposal, specs, and tasks from what we just worked out.
 ```
 
@@ -158,14 +158,14 @@ This command is part of the expanded workflow set (not included in the default `
 | `--schema` | No | Workflow schema to use (default: from config or `spec-driven`) |
 
 **What it does:**
-- Creates `openspec/changes/<change-name>/` directory
+- Creates `spec/changes/<change-name>/` directory
 - Creates `.openspec.yaml` metadata file in the change folder
 - Shows the first artifact template ready for creation
 - Prompts for change name and schema if not provided
 
 **What it creates:**
 ```
-openspec/changes/<change-name>/
+spec/changes/<change-name>/
 └── .openspec.yaml    # Change metadata (schema, created date)
 ```
 
@@ -173,7 +173,7 @@ openspec/changes/<change-name>/
 ```
 You: /opsx:new add-dark-mode
 
-AI:  Created openspec/changes/add-dark-mode/
+AI:  Created spec/changes/add-dark-mode/
      Schema: spec-driven
 
      Ready to create: proposal
@@ -183,7 +183,7 @@ AI:  Created openspec/changes/add-dark-mode/
 **Tips:**
 - Use descriptive names: `add-feature`, `fix-bug`, `refactor-module`
 - Avoid generic names like `update`, `changes`, `wip`
-- Schema can also be set in project config (`openspec/config.yaml`)
+- Schema can also be set in project config (`spec/config.yaml`)
 
 ---
 
@@ -224,7 +224,7 @@ AI:  Change: add-dark-mode
 
      [Reads proposal.md, creates specs based on requirements]
 
-     ✓ Created openspec/changes/add-dark-mode/specs/ui/spec.md
+     ✓ Created spec/changes/add-dark-mode/specs/ui/spec.md
 
      Now available: design
      Run /opsx:continue to create the next artifact.
@@ -471,7 +471,7 @@ AI:  Verifying add-dark-mode...
 **What it does:**
 - Reads delta specs from change folder
 - Parses ADDED/MODIFIED/REMOVED/RENAMED sections
-- Merges changes into main `openspec/specs/` directory
+- Merges changes into main `spec/specs/` directory
 - Preserves existing content not mentioned in delta
 - Does not archive the change (remains active)
 
@@ -481,15 +481,15 @@ You: /opsx:sync
 
 AI:  Syncing add-dark-mode delta specs...
 
-     Reading: openspec/changes/add-dark-mode/specs/ui/spec.md
-     Target:  openspec/specs/ui/spec.md
+     Reading: spec/changes/add-dark-mode/specs/ui/spec.md
+     Target:  spec/specs/ui/spec.md
 
      Changes to apply:
      ✓ ADDED: Theme Selection requirement (2 scenarios)
      ✓ ADDED: Accessibility requirement (1 scenario)
 
      Merging...
-     ✓ openspec/specs/ui/spec.md updated
+     ✓ spec/specs/ui/spec.md updated
 
      Change remains active. Run /opsx:archive when ready to complete.
 ```
@@ -529,7 +529,7 @@ Archive a completed change. Finalizes the change and moves it to the archive fol
 - Checks artifact completion status
 - Checks task completion (warns if incomplete)
 - Offers to sync delta specs if not already synced
-- Moves change folder to `openspec/changes/archive/YYYY-MM-DD-<name>/`
+- Moves change folder to `spec/changes/archive/YYYY-MM-DD-<name>/`
 - Preserves all artifacts for audit trail
 
 **Example:**
@@ -549,8 +549,8 @@ AI:  Archiving add-dark-mode...
 
 You: Yes
 
-AI:  ✓ Synced specs to openspec/specs/ui/spec.md
-     ✓ Moved to openspec/changes/archive/2025-01-24-add-dark-mode/
+AI:  ✓ Synced specs to spec/specs/ui/spec.md
+     ✓ Moved to spec/changes/archive/2025-01-24-add-dark-mode/
 
      Change archived successfully.
 ```
@@ -766,7 +766,7 @@ The AI tool doesn't recognize OpenSpec commands.
 The AI creates incomplete or incorrect artifacts.
 
 **Solutions:**
-- Add project context in `openspec/config.yaml`
+- Add project context in `spec/config.yaml`
 - Add per-artifact rules for specific guidance
 - Provide more detail in your change description
 - Use `/opsx:continue` instead of `/opsx:ff` for more control

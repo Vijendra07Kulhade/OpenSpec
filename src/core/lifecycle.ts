@@ -1,3 +1,4 @@
+import { projectDirName } from './project-dir.js';
 /**
  * Lifecycle actions: named agent instructions a project attaches to workflow
  * hooks under `lifecycle:` in openspec/config.yaml.
@@ -193,7 +194,7 @@ export function readLifecycleConfigForRoot(
       return {
         status: 'invalid',
         issues: [
-          `${filePath} only points at store '${root.storeId}', so its lifecycle: block would be ignored. Move lifecycle: into the store's openspec/config.yaml (${root.path}).`,
+          `${filePath} only points at store '${root.storeId}', so its lifecycle: block would be ignored. Move lifecycle: into the store's ${projectDirName(root.path)}/config.yaml (${root.path}).`,
         ],
         filePath,
       };

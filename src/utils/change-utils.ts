@@ -1,3 +1,4 @@
+import { initDirName } from '../core/project-dir.js';
 import { mkdir } from 'node:fs/promises';
 import path from 'path';
 import { FileSystemUtils } from './file-system.js';
@@ -181,7 +182,7 @@ export async function createChange(
   // specs/ and changes/archive/ exist, and write a config only when
   // none exists. The config records the PROJECT default schema, never
   // a one-change --schema override.
-  const openspecDir = path.join(projectRoot, 'openspec');
+  const openspecDir = path.join(projectRoot, initDirName(projectRoot));
   const changesDir = options.changesDir ?? path.join(openspecDir, 'changes');
   const changeDir = path.join(changesDir, name);
   await FileSystemUtils.createDirectory(changesDir);

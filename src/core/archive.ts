@@ -1443,7 +1443,7 @@ export class ArchiveCommand {
       throw new ArchiveBlockedError(
         'archive_change_is_namespace_folder',
         `Cannot archive '${changeName}': ${describeNestedChange(nested)}`,
-        `Rename openspec/changes/${nested.nested[0]}/ to a flat change directory, then archive it.`
+        `Rename ${path.basename(openspecDir)}/changes/${nested.nested[0]}/ to a flat change directory, then archive it.`
       );
     }
 

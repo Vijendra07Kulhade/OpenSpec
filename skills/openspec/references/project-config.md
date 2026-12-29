@@ -1,4 +1,4 @@
-# Write project guidance in `openspec/config.yaml`
+# Write project guidance in `spec/config.yaml`
 
 Save guidance only when the user explicitly asks for a lasting project rule. A clear request needs no further approval.
 
@@ -19,4 +19,6 @@ rules:
     - State what is out of scope.
 ```
 
-Check `<root.path>/openspec/config.yaml`, then `config.yml`. Read the first file you find and preserve unrelated settings. If neither exists, use `config.yaml`.
+Use the paths returned by the CLI. Examples use `spec/` for new projects. In an existing `openspec/` project use that directory throughout. If both qualify, stop and preview `openspec consolidate`.
+
+Check `<root.path>/spec/config.yaml`, then `config.yml`. Read the first file you find and preserve unrelated settings. If neither exists, use `config.yaml`.

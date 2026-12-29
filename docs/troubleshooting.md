@@ -105,13 +105,13 @@ One message deserves its own note:
 MODIFIED "<requirement>" omits scenario(s) the current spec still has: "<scenario>"
 ```
 
-A `MODIFIED` requirement replaces the whole requirement block, so it has to carry every scenario that survives the change, not only the ones you edited. Copy the named scenarios from `openspec/specs/<capability-path>/spec.md` back into the delta, preserving any domain directories in the path. This often appears on an older change after someone else's change added a scenario to the same requirement — archive refuses that change either way, and validation now says so before you implement it.
+A `MODIFIED` requirement replaces the whole requirement block, so it has to carry every scenario that survives the change, not only the ones you edited. Copy the named scenarios from `spec/specs/<capability-path>/spec.md` back into the delta, preserving any domain directories in the path. This often appears on an older change after someone else's change added a scenario to the same requirement — archive refuses that change either way, and validation now says so before you implement it.
 
 ### The AI created incomplete or wrong artifacts
 
 The AI didn't have enough context. A few levers help:
 
-- Add project context in `openspec/config.yaml` so your stack and conventions are injected into every request. See [Customization](customization.md#project-configuration).
+- Add project context in `spec/config.yaml` so your stack and conventions are injected into every request. See [Customization](customization.md#project-configuration).
 - Add per-artifact `rules:` for guidance that only applies to, say, specs.
 - Give a more detailed description when you propose.
 - Use the expanded `/opsx:continue` to create one artifact at a time and review each, instead of `/opsx:ff` doing them all at once.
@@ -140,7 +140,7 @@ If you instead ran archive with its output redirected to a file or captured by a
 
 Three usual suspects:
 
-1. **Wrong filename.** It must be `openspec/config.yaml`, not `.yml`.
+1. **Wrong filename.** It must be `spec/config.yaml`, not `.yml`.
 2. **Invalid YAML.** Run it through any YAML validator; the CLI also reports syntax errors with line numbers.
 3. **You expected a restart.** You don't need one. Config changes take effect immediately.
 

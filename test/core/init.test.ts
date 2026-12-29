@@ -80,7 +80,7 @@ describe('InitCommand', () => {
 
       await initCommand.execute(testDir);
 
-      const openspecPath = path.join(testDir, 'openspec');
+      const openspecPath = path.join(testDir, 'spec');
       expect(await directoryExists(openspecPath)).toBe(true);
       expect(await directoryExists(path.join(openspecPath, 'specs'))).toBe(true);
       expect(await directoryExists(path.join(openspecPath, 'changes'))).toBe(true);
@@ -92,7 +92,7 @@ describe('InitCommand', () => {
 
       await initCommand.execute(testDir);
 
-      const openspecPath = path.join(testDir, 'openspec');
+      const openspecPath = path.join(testDir, 'spec');
       expect(await fileExists(path.join(openspecPath, 'specs', '.gitkeep'))).toBe(true);
       // The archive anchor also keeps its parent changes/ directory in Git.
       expect(await fileExists(path.join(openspecPath, 'changes', '.gitkeep'))).toBe(false);
@@ -103,7 +103,7 @@ describe('InitCommand', () => {
       const initCommand1 = new InitCommand({ tools: 'claude', force: true });
       await initCommand1.execute(testDir);
 
-      const openspecPath = path.join(testDir, 'openspec');
+      const openspecPath = path.join(testDir, 'spec');
 
       // Older projects may lose these empty directories when cloned.
       await fs.rm(path.join(openspecPath, 'specs'), { recursive: true });
@@ -167,7 +167,7 @@ describe('InitCommand', () => {
 
       await initCommand.execute(testDir);
 
-      const configPath = path.join(testDir, 'openspec', 'config.yaml');
+      const configPath = path.join(testDir, 'spec', 'config.yaml');
       expect(await fileExists(configPath)).toBe(true);
 
       const content = await fs.readFile(configPath, 'utf-8');
@@ -199,7 +199,7 @@ describe('InitCommand', () => {
 
       await initCommand.execute(testDir);
 
-      const configPath = path.join(testDir, 'openspec', 'config.yaml');
+      const configPath = path.join(testDir, 'spec', 'config.yaml');
       const content = await fs.readFile(configPath, 'utf-8');
       expect(content).toContain('context: |');
       expect(content).toContain('  Language: Portuguese (pt-BR)');
@@ -273,23 +273,23 @@ describe('InitCommand', () => {
       for (const language of invalidLanguages) {
         expect(() => new InitCommand({ tools: 'none', language })).toThrow();
       }
-      expect(await fileExists(path.join(testDir, 'openspec'))).toBe(false);
+      expect(await fileExists(path.join(testDir, 'spec'))).toBe(false);
     });
 
     it('should reject an unwritable language config before creating other files', async () => {
       const configPath = path.join(
         FileSystemUtils.canonicalizeExistingPath(testDir),
-        'openspec',
+        'spec',
         'config.yaml'
       );
       vi.spyOn(FileSystemUtils, 'canWriteFile').mockResolvedValue(false);
       const initCommand = new InitCommand({ tools: 'claude', force: true, language: 'French' });
 
       await expect(initCommand.execute(testDir)).rejects.toThrow(
-        'Cannot create openspec/config.yaml for --language',
+        'Cannot create spec/config.yaml for --language',
       );
       expect(FileSystemUtils.canWriteFile).toHaveBeenCalledWith(configPath);
-      expect(await fileExists(path.join(testDir, 'openspec'))).toBe(false);
+      expect(await fileExists(path.join(testDir, 'spec'))).toBe(false);
       expect(await fileExists(path.join(testDir, '.claude'))).toBe(false);
     });
 
@@ -317,7 +317,7 @@ describe('InitCommand', () => {
       const initCommand = new InitCommand({ tools: 'none', force: true, language: 'French' });
 
       await expect(initCommand.execute(testDir)).rejects.toThrow(
-        'Failed to create openspec/config.yaml for --language: disk full',
+        'Failed to create spec/config.yaml for --language: disk full',
       );
     });
 
@@ -326,7 +326,7 @@ describe('InitCommand', () => {
       const initCommand = new InitCommand({ tools: 'none', force: true });
 
       await expect(initCommand.execute(testDir)).resolves.toBeUndefined();
-      expect(await fileExists(path.join(testDir, 'openspec', 'config.yaml'))).toBe(false);
+      expect(await fileExists(path.join(testDir, 'spec', 'config.yaml'))).toBe(false);
     });
 
     it('should create core profile skills for Claude Code by default', async () => {
@@ -821,7 +821,7 @@ describe('InitCommand', () => {
       await initCommand.execute(testDir);
 
       // Should create OpenSpec structure but no skills
-      const openspecPath = path.join(testDir, 'openspec');
+      const openspecPath = path.join(testDir, 'spec');
       expect(await directoryExists(openspecPath)).toBe(true);
       expect(readProjectConfig(testDir)?.skillsScope).toBeUndefined();
 
@@ -878,7 +878,7 @@ describe('InitCommand', () => {
 
       await initCommand.execute(newDir);
 
-      const openspecPath = path.join(newDir, 'openspec');
+      const openspecPath = path.join(newDir, 'spec');
       expect(await directoryExists(openspecPath)).toBe(true);
     });
 
@@ -1046,7 +1046,7 @@ describe('InitCommand', () => {
         fs.stat(path.join(testDir, '.github', 'agents', 'openspec.agent.md'))
       ).rejects.toMatchObject({ code: 'ENOENT' });
       // An undecided run leaves config untouched (no githubCopilot key).
-      const config = await fs.readFile(path.join(testDir, 'openspec', 'config.yaml'), 'utf8');
+      const config = await fs.readFile(path.join(testDir, 'spec', 'config.yaml'), 'utf8');
       expect(config).not.toContain('githubCopilot');
     });
 
@@ -1061,7 +1061,7 @@ describe('InitCommand', () => {
       await expect(
         fs.readFile(path.join(testDir, '.github', 'workflows', 'copilot-setup-steps.yml'), 'utf8')
       ).resolves.toContain('copilot-setup-steps:');
-      const config = await fs.readFile(path.join(testDir, 'openspec', 'config.yaml'), 'utf8');
+      const config = await fs.readFile(path.join(testDir, 'spec', 'config.yaml'), 'utf8');
       expect(config).toContain('githubCopilot:');
       expect(config).toContain('cloudAgent: true');
     });
@@ -1077,7 +1077,7 @@ describe('InitCommand', () => {
       await expect(
         fs.stat(path.join(testDir, '.github', 'workflows', 'copilot-setup-steps.yml'))
       ).rejects.toMatchObject({ code: 'ENOENT' });
-      const config = await fs.readFile(path.join(testDir, 'openspec', 'config.yaml'), 'utf8');
+      const config = await fs.readFile(path.join(testDir, 'spec', 'config.yaml'), 'utf8');
       expect(config).toContain('cloudAgent: false');
     });
   });
@@ -1380,7 +1380,7 @@ describe('InitCommand - profile and detection features', () => {
     expect(
       await fileExists(path.join(testDir, '.github', 'workflows', 'copilot-setup-steps.yml'))
     ).toBe(true);
-    const config = await fs.readFile(path.join(testDir, 'openspec', 'config.yaml'), 'utf8');
+    const config = await fs.readFile(path.join(testDir, 'spec', 'config.yaml'), 'utf8');
     expect(config).toContain('cloudAgent: true');
     expect(confirmMock).toHaveBeenCalledWith(
       expect.objectContaining({ message: expect.stringContaining('copilot-setup-steps.yml') })
@@ -1404,7 +1404,7 @@ describe('InitCommand - profile and detection features', () => {
       await fileExists(path.join(testDir, '.agents', 'skills', 'openspec-explore', 'SKILL.md'))
     ).toBe(true);
     expect(await directoryExists(path.join(testDir, '.github', 'prompts'))).toBe(false);
-    const config = await fs.readFile(path.join(testDir, 'openspec', 'config.yaml'), 'utf8');
+    const config = await fs.readFile(path.join(testDir, 'spec', 'config.yaml'), 'utf8');
     expect(config).toContain('cloudAgent: false');
   });
 
@@ -1487,7 +1487,7 @@ describe('InitCommand - profile and detection features', () => {
 
     expect(installGlobalSkillsMock).toHaveBeenCalledTimes(1);
     expect(installGlobalSkillsMock).toHaveBeenCalledWith(expect.objectContaining({ toolIds: ['claude'] }));
-    expect((await fs.readdir(testDir)).sort()).toEqual(['openspec']);
+    expect((await fs.readdir(testDir)).sort()).toEqual(['spec']);
     expect(selectMock).not.toHaveBeenCalled();
   });
 
@@ -1530,7 +1530,7 @@ describe('InitCommand - profile and detection features', () => {
 
   it('keeps project skills if clearing the saved choice fails and lets the user retry', async () => {
     await new InitCommand({ scope: 'project', tools: 'claude' }).execute(testDir);
-    const config = path.join(testDir, 'openspec', 'config.yaml');
+    const config = path.join(testDir, 'spec', 'config.yaml');
     const skill = path.join(testDir, '.agents', 'skills', 'openspec-propose', 'SKILL.md');
     const before = await fs.readFile(config, 'utf8');
     const contents = await fs.readFile(skill, 'utf8');
@@ -1541,7 +1541,7 @@ describe('InitCommand - profile and detection features', () => {
       return rename(from, to);
     });
 
-    await expect(move()).rejects.toThrow(/skillsScope.*openspec\/config\.yaml.*EBUSY.*\nProject skills were kept.*retry/i);
+    await expect(move()).rejects.toThrow(/skillsScope.*spec\/config\.yaml.*EBUSY.*\nProject skills were kept.*retry/i);
     expect(await fs.readFile(config, 'utf8')).toBe(before);
     expect(await fs.readFile(skill, 'utf8')).toBe(contents);
     expect(getConsoleOutput()).not.toContain('Commit the removed files');
@@ -1572,7 +1572,7 @@ describe('InitCommand - profile and detection features', () => {
     await new InitCommand({ tools: 'github-copilot', force: true, copilotCloud: false }).execute(testDir);
 
     expect(await fileExists(setupStepsPath)).toBe(false);
-    const config = await fs.readFile(path.join(testDir, 'openspec', 'config.yaml'), 'utf8');
+    const config = await fs.readFile(path.join(testDir, 'spec', 'config.yaml'), 'utf8');
     expect(config).toContain('cloudAgent: false');
   });
 

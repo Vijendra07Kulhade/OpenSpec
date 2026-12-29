@@ -145,17 +145,17 @@ describe('dedicated store checkouts: CLI and real Git', { timeout: 120_000 }, ()
 
   const changesIn = (checkout: string) =>
     fs
-      .readdirSync(path.join(checkout, 'openspec', 'changes'))
+      .readdirSync(path.join(checkout, 'spec', 'changes'))
       .filter((name) => name !== 'archive' && !name.startsWith('.'))
       .sort();
   const specsIn = (checkout: string) =>
     fs
-      .readdirSync(path.join(checkout, 'openspec', 'specs'))
+      .readdirSync(path.join(checkout, 'spec', 'specs'))
       .filter((name) => !name.startsWith('.'))
       .sort();
   const archivedIn = (checkout: string) =>
     fs
-      .readdirSync(path.join(checkout, 'openspec', 'changes', 'archive'))
+      .readdirSync(path.join(checkout, 'spec', 'changes', 'archive'))
       .filter((name) => !name.startsWith('.'))
       .map((name) => name.replace(/^\d{4}-\d{2}-\d{2}-/, ''))
       .sort();
@@ -171,7 +171,7 @@ describe('dedicated store checkouts: CLI and real Git', { timeout: 120_000 }, ()
   ): Promise<void> {
     const created = await json(cwd, ['new', 'change', change, '--json', ...flag], withEnv);
     expect(created.status ?? []).toEqual([]);
-    const changeDir = path.join(created.root.path, 'openspec', 'changes', change);
+    const changeDir = path.join(created.root.path, 'spec', 'changes', change);
 
     fs.writeFileSync(
       path.join(changeDir, 'proposal.md'),
@@ -302,7 +302,7 @@ describe('dedicated store checkouts: CLI and real Git', { timeout: 120_000 }, ()
           if (args[0] === 'new') {
             // `show` needs a proposal to read.
             fs.writeFileSync(
-              path.join(checkout, 'openspec', 'changes', 'demo', 'proposal.md'),
+              path.join(checkout, 'spec', 'changes', 'demo', 'proposal.md'),
               '## Why\n\nDemo.\n\n## What Changes\n\n- Demo.\n'
             );
           }
@@ -380,7 +380,7 @@ describe('dedicated store checkouts: CLI and real Git', { timeout: 120_000 }, ()
 
       const checkout = storeWorktree('app');
       fs.writeFileSync(
-        path.join(checkout, 'openspec', 'config.yaml'),
+        path.join(checkout, 'spec', 'config.yaml'),
         'schema: spec-driven\nreferences:\n  - upstream-specs\n'
       );
       await bind(app, checkout);
@@ -431,7 +431,7 @@ describe('dedicated store checkouts: CLI and real Git', { timeout: 120_000 }, ()
         removed: true,
         status: [],
       });
-      expect(fs.existsSync(path.join(checkout, 'openspec', 'config.yaml'))).toBe(true);
+      expect(fs.existsSync(path.join(checkout, 'spec', 'config.yaml'))).toBe(true);
 
       const nothing = await cli(app, ['store', 'unbind']);
       expect(nothing.exitCode).toBe(0);
@@ -600,7 +600,7 @@ describe('dedicated store checkouts: CLI and real Git', { timeout: 120_000 }, ()
 
       // From inside the checkout, with and without the flag, stay in it.
       for (const flag of [[], ['--store', STORE]]) {
-        const payload = await json(path.join(inside, 'openspec'), ['list', '--json', ...flag]);
+        const payload = await json(path.join(inside, 'spec'), ['list', '--json', ...flag]);
         expect(payload.root.path).toBe(fs.realpathSync.native(inside));
       }
 
@@ -660,7 +660,7 @@ describe('dedicated store checkouts: CLI and real Git', { timeout: 120_000 }, ()
   describe('--store from inside a checkout', () => {
     it('uses the enclosing checkout, not the registered one, for every command', async () => {
       const checkout = storeWorktree('standalone');
-      const inside = path.join(checkout, 'openspec');
+      const inside = path.join(checkout, 'spec');
       const ordered = [
         ['new', 'change', 'demo', '--json'],
         ...JSON_ROOT_COMMANDS.filter((args) => args[0] !== 'new' && args[0] !== 'archive'),
@@ -670,7 +670,7 @@ describe('dedicated store checkouts: CLI and real Git', { timeout: 120_000 }, ()
         if (args[0] === 'new') {
           // `show` needs a proposal to read.
           fs.writeFileSync(
-            path.join(checkout, 'openspec', 'changes', 'demo', 'proposal.md'),
+            path.join(checkout, 'spec', 'changes', 'demo', 'proposal.md'),
             '## Why\n\nDemo.\n\n## What Changes\n\n- Demo.\n'
           );
         }

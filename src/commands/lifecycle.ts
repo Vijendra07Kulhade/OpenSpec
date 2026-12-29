@@ -1,3 +1,4 @@
+import { projectDirName } from '../core/project-dir.js';
 import {
   combineLifecycleConfigs,
   lifecycleHookProblem,
@@ -217,7 +218,7 @@ export async function lifecycleActionsCommand(options: LifecycleActionsOptions):
   if (hooks.length === 0 && presets.length === 0) {
     console.log('No lifecycle actions are configured.');
     console.log(
-      'Add actions and triggers under lifecycle: in openspec/config.yaml to attach agent instructions to workflow hooks.'
+      `Add actions and triggers under lifecycle: in ${projectDirName(root.path)}/config.yaml to attach agent instructions to workflow hooks.`
     );
     return;
   }

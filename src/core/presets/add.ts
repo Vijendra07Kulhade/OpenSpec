@@ -1,5 +1,6 @@
 /** Links presets from a repo or a local folder, for `openspec preset add`. */
 
+import { projectDirName } from '../project-dir.js';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { isMap, isScalar, isSeq, parseDocument, YAMLSeq, type Document, type YAMLMap } from 'yaml';
@@ -183,7 +184,7 @@ export function useList(entry: YAMLMap, filePath: string): YAMLSeq {
 /** Where a project's config is, or would be. */
 export function configFilePath(projectRoot: string): string {
   const filePath =
-    resolveConfigFilePath(projectRoot) ?? path.join(projectRoot, 'openspec', 'config.yaml');
+    resolveConfigFilePath(projectRoot) ?? path.join(projectRoot, projectDirName(projectRoot), 'config.yaml');
   FileSystemUtils.assertProjectArtifactPath(projectRoot, filePath);
   return filePath;
 }

@@ -1,3 +1,4 @@
+import { projectDirName } from './project-dir.js';
 import { promises as fs } from 'fs';
 import path from 'path';
 import { getTaskProgressForChange, formatTaskStatus } from '../utils/task-progress.js';
@@ -132,7 +133,7 @@ export class ListCommand {
     }
 
     if (mode === 'changes') {
-      const changesDir = path.join(targetPath, 'openspec', 'changes');
+      const changesDir = path.join(targetPath, projectDirName(targetPath), 'changes');
       const archiveDir = path.join(changesDir, 'archive');
       const includeArchived = archived || all;
 
@@ -248,7 +249,7 @@ export class ListCommand {
     }
 
     // specs mode
-    const specsDir = path.join(targetPath, 'openspec', 'specs');
+    const specsDir = path.join(targetPath, projectDirName(targetPath), 'specs');
     try {
       await fs.access(specsDir);
     } catch {

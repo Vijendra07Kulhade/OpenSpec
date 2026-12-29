@@ -262,7 +262,7 @@ describe("a project's skills, installed through the skills package", { timeout: 
     const result = await cli('init', '--scope', 'global', '--tools', 'claude');
 
     expect(result.exitCode, result.stderr).toBe(0);
-    expect((await fs.readdir(dir)).sort()).toEqual(['openspec']);
+    expect((await fs.readdir(dir)).sort()).toEqual(['spec']);
   });
 
   it('installs the release text in both scopes with no Git and no network', async () => {

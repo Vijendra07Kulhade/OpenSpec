@@ -1,3 +1,4 @@
+import { projectDirName } from '../core/project-dir.js';
 import { promises as fs } from 'fs';
 import path from 'path';
 import chalk from 'chalk';
@@ -76,13 +77,13 @@ export class ChangeCommand {
   }
 
   private getChangesPath(): string {
-    return path.join(this.rootPath ?? process.cwd(), 'openspec', 'changes');
+    return path.join(this.rootPath ?? process.cwd(), projectDirName(this.rootPath ?? process.cwd()), 'changes');
   }
 
   // Main specs resolve against the same root as changes, so `--diff` reads the
   // selected store's specs rather than whatever sits under the cwd.
   private getSpecsPath(): string {
-    return path.join(this.rootPath ?? process.cwd(), 'openspec', 'specs');
+    return path.join(this.rootPath ?? process.cwd(), projectDirName(this.rootPath ?? process.cwd()), 'specs');
   }
 
   /** Gets linked presets ready. Root-aware callers already have. */
@@ -298,7 +299,7 @@ export class ChangeCommand {
           // missing main spec is an authoring error, not a new capability.
           // Rendering it as all-additions would hide what archive will reject.
           entry.warning =
-            `No main spec at openspec/specs/${capability}/spec.md, ` +
+            `No main spec at ${path.basename(path.dirname(mainSpecsDir))}/specs/${capability}/spec.md, ` +
             `so MODIFIED requirement "${block.name}" has nothing to diff against`;
         }
 
@@ -438,7 +439,7 @@ export class ChangeCommand {
    * - JSON: array of { id, title, deltaCount, taskStatus }, sorted by id
    */
   async list(options?: { json?: boolean; long?: boolean }): Promise<void> {
-    const changesPath = path.join(process.cwd(), 'openspec', 'changes');
+    const changesPath = path.join(process.cwd(), projectDirName(process.cwd()), 'changes');
     
     // Same directory-based resolution as `openspec list`, the command this
     // deprecated alias points users at. Every output path below already
@@ -524,7 +525,7 @@ export class ChangeCommand {
 
   async validate(changeName?: string, options?: { strict?: boolean; json?: boolean; noInteractive?: boolean }): Promise<void> {
     await this.preparePresets(options?.json);
-    const changesPath = path.join(process.cwd(), 'openspec', 'changes');
+    const changesPath = path.join(process.cwd(), projectDirName(process.cwd()), 'changes');
     
     if (!changeName) {
       const canPrompt = isInteractive(options);

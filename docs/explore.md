@@ -80,7 +80,7 @@ You: Yes, let's do the idempotency key.
 
 You: /opsx:propose add-order-idempotency-key
 
-AI:  Created openspec/changes/add-order-idempotency-key/, with a proposal
+AI:  Created spec/changes/add-order-idempotency-key/, with a proposal
      and delta spec grounded in what we just found. Ready for implementation.
 ```
 
@@ -97,7 +97,7 @@ explore  ──►  propose  ──►  apply  ──►  archive
 
 You can say it in plain language ("let's turn this into a change") or run `/opsx:propose <name>` directly. Either way, the exploration you just did becomes the foundation of the proposal, not throwaway chat.
 
-You can also ask explore to capture the change itself, without leaving the conversation: "start a change for this" scaffolds the folder, and "write the proposal too" writes exactly the artifacts you named. Scaffolding also lays down the change's own metadata, and fills in anything your project is missing at the top level (`openspec/specs/`, `openspec/changes/archive/`, a `config.yaml`).
+You can also ask explore to capture the change itself, without leaving the conversation: "start a change for this" scaffolds the folder, and "write the proposal too" writes exactly the artifacts you named. Scaffolding also lays down the change's own metadata, and fills in anything your project is missing at the top level (`spec/specs/`, `spec/changes/archive/`, a `config.yaml`).
 
 That's the same destination as handing off, with one difference: propose writes the whole set your schema requires to reach implementation, while capture writes only the artifacts you named.
 

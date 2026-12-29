@@ -106,7 +106,7 @@ describe('a store named specs or changes at ~/openspec/<id>', () => {
       const result = await runCLI(['new', 'change', 'probe-change', '--json'], { cwd: workDir, env });
 
       expect(result.exitCode).toBe(0);
-      expect(fs.existsSync(path.join(storeRoot, 'openspec', 'changes', 'probe-change'))).toBe(true);
+      expect(fs.existsSync(path.join(storeRoot, 'spec', 'changes', 'probe-change'))).toBe(true);
       expect(fs.existsSync(path.join(home, 'openspec', 'changes', 'probe-change'))).toBe(false);
     },
     60_000
@@ -115,7 +115,7 @@ describe('a store named specs or changes at ~/openspec/<id>', () => {
   it('resolves the store itself as the nearest root from inside it', async () => {
     const storeRoot = await setupDefaultStore('specs');
 
-    expect(await rootFrom(path.join(storeRoot, 'openspec', 'changes'))).toEqual({
+    expect(await rootFrom(path.join(storeRoot, 'spec', 'changes'))).toEqual({
       path: canonical(storeRoot),
       source: 'nearest',
     });

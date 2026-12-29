@@ -74,7 +74,7 @@ describe('openspec update --dry-run: asks', () => {
 
   /** Records where the project's skills live, so update does not prompt for it. */
   async function keepSkillsInProject(): Promise<void> {
-    await fs.appendFile(path.join(testDir, 'openspec', 'config.yaml'), 'skillsScope: project\n');
+    await fs.appendFile(path.join(testDir, 'spec', 'config.yaml'), 'skillsScope: project\n');
   }
 
   /** A pre-opsx command file the user has edited: update removes it only on a yes. */

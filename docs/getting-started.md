@@ -1,5 +1,7 @@
 # Getting Started
 
+New projects use `spec/`. If your project already uses `openspec/`, keep using that directory for every example below. If both contain planning files, see [Consolidating directories](cli.md#openspec-consolidate).
+
 This guide explains how OpenSpec works after you've installed and initialized it. For installation instructions, see the [main README](../README.md#quick-start) or the [Installation guide](installation.md). New to the whole docs set? The [documentation home](README.md) maps everything.
 
 > **Where do I type these commands?** Two places, and mixing them up is the most common early stumble.
@@ -54,7 +56,7 @@ The default global profile is `core`, which includes `propose`, `explore`, `lld`
 After running `openspec init`, your project has this structure:
 
 ```
-openspec/
+spec/
 ├── specs/              # Source of truth (your system's behavior)
 │   └── <domain>/
 │       └── spec.md
@@ -143,7 +145,7 @@ When you archive a change:
 2. **MODIFIED** requirements replace the existing version
 3. **REMOVED** requirements are deleted from the main spec
 
-The change folder moves to `openspec/changes/archive/` for audit history.
+The change folder moves to `spec/changes/archive/` for audit history.
 
 ## Example: Your First Change
 
@@ -154,7 +156,7 @@ Let's walk through adding dark mode to an application.
 ```text
 You: /opsx:propose add-dark-mode
 
-AI:  Created openspec/changes/add-dark-mode/
+AI:  Created spec/changes/add-dark-mode/
      ✓ proposal.md — why we're doing this, what's changing
      ✓ specs/       — requirements and scenarios
      ✓ design.md    — technical approach
@@ -249,8 +251,8 @@ During implementation, if you discover the design needs adjustment, just update 
 You: /opsx:archive
 
 AI:  Archiving add-dark-mode...
-     ✓ Merged specs into openspec/specs/ui/spec.md
-     ✓ Moved to openspec/changes/archive/2025-01-24-add-dark-mode/
+     ✓ Merged specs into spec/specs/ui/spec.md
+     ✓ Moved to spec/changes/archive/2025-01-24-add-dark-mode/
      Done! Ready for the next feature.
 ```
 

@@ -67,7 +67,7 @@ This creates skills in `.claude/skills/` (or equivalent) that AI coding assistan
 
 By default, OpenSpec uses the `core` workflow profile (`propose`, `explore`, `lld`, `apply`, `update`, `sync`, `archive`). If you want the expanded workflow commands (`new`, `continue`, `ff`, `verify`, `bulk-archive`, `onboard`), configure them with `openspec config profile` and apply with `openspec update`.
 
-During setup, you'll be prompted to create a **project config** (`openspec/config.yaml`). This is optional but recommended.
+During setup, you'll be prompted to create a **project config** (`spec/config.yaml`). This is optional but recommended.
 
 ## Project Configuration
 
@@ -78,7 +78,7 @@ Project config lets you set defaults and inject project-specific context into al
 Config is created during `openspec init`, or manually:
 
 ```yaml
-# openspec/config.yaml
+# spec/config.yaml
 schema: spec-driven
 
 context: |
@@ -110,7 +110,7 @@ rules:
 **Schema precedence** (highest to lowest):
 1. CLI flag (`--schema <name>`)
 2. Change metadata (`.openspec.yaml` in change directory)
-3. Project config (`openspec/config.yaml`)
+3. Project config (`spec/config.yaml`)
 4. Default (`spec-driven`)
 
 **Context injection:**
@@ -145,7 +145,7 @@ rules:
 - Run `openspec schemas --json` to see artifact IDs for each schema
 
 **Config not being applied:**
-- Ensure file is at `openspec/config.yaml` (not `.yml`)
+- Ensure file is at `spec/config.yaml` (not `.yml`)
 - Check YAML syntax with a validator
 - Config changes take effect immediately (no restart needed)
 
@@ -221,7 +221,7 @@ If the change was already implemented, it recommends `/opsx:apply` so the code c
 ```text
 /opsx:sync
 ```
-Merges the current change's delta specs into your main `openspec/specs/` without archiving — the change stays active. It applies the whole delta: a requirement under `## REMOVED` is deleted from the main spec and a renamed one is retitled in place, while content the delta doesn't mention is left untouched. Syncing is optional — archive prompts you to sync first if you haven't. Reach for it when you want main specs updated before archiving, when a parallel change needs to build on specs this one just added, or when you want to review the merged main spec before archiving.
+Merges the current change's delta specs into your main `spec/specs/` without archiving — the change stays active. It applies the whole delta: a requirement under `## REMOVED` is deleted from the main spec and a renamed one is retitled in place, while content the delta doesn't mention is left untouched. Syncing is optional — archive prompts you to sync first if you haven't. Reach for it when you want main specs updated before archiving, when a parallel change needs to build on specs this one just added, or when you want to review the merged main spec before archiving.
 
 ### Finish up
 ```
@@ -592,11 +592,11 @@ openspec schema validate my-workflow
 openspec schema which my-workflow
 ```
 
-Schemas are stored in `openspec/schemas/` (project-local, version controlled) or `~/.local/share/openspec/schemas/` (user global).
+Schemas are stored in `spec/schemas/` (project-local, version controlled) or `~/.local/share/openspec/schemas/` (user global).
 
 **Schema structure:**
 ```
-openspec/schemas/research-first/
+spec/schemas/research-first/
 ├── schema.yaml
 └── templates/
     ├── research.md

@@ -5,13 +5,14 @@
  * Supports profile-aware updates, delivery changes, migration, and smart update detection.
  */
 
+import { projectDirForUpdate } from './project-dir.js';
 import path from 'path';
 import chalk from 'chalk';
 import ora from 'ora';
 import { createRequire } from 'module';
 import { FileSystemUtils } from '../utils/file-system.js';
 import { getSkillReferenceTransformer, transformToSkillReferences } from '../utils/command-references.js';
-import { AI_TOOLS, OPENSPEC_DIR_NAME } from './config.js';
+import { AI_TOOLS } from './config.js';
 import {
   getToolSkillStatus,
   getToolVersionStatus,
@@ -227,7 +228,8 @@ export class UpdateCommand {
       // No readable global install: update the project as before.
     }
     this.hasGlobalSkills = globalSkills.skills.length > 0;
-    if (!this.dryRun) rememberProject(resolvedProjectPath);
+    const directory = projectDirForUpdate(resolvedProjectPath);
+    if (directory && !this.dryRun) rememberProject(resolvedProjectPath);
     this.settledWorkflows = undefined;
     this.globalPlan = undefined;
     this.asks = false;
@@ -235,7 +237,7 @@ export class UpdateCommand {
     // With the global skills installed, update works from anywhere; a project is optional.
     // The home folder holds the global skills, so it is never updated as a project of its own.
     const hasProject =
-      (await FileSystemUtils.directoryExists(path.join(resolvedProjectPath, OPENSPEC_DIR_NAME))) &&
+      !!directory && (await FileSystemUtils.directoryExists(path.join(resolvedProjectPath, directory))) &&
       !(this.hasGlobalSkills && isHomeFolder(resolvedProjectPath));
     const hasProjectSkills = hasProject && projectHasOwnSkills(resolvedProjectPath);
     // Update refreshes the project's own skills or the global ones, never both.
@@ -403,7 +405,7 @@ export class UpdateCommand {
 
   private async updateProject(projectPath: string): Promise<void> {
     const resolvedProjectPath = path.resolve(projectPath);
-    const openspecPath = path.join(resolvedProjectPath, OPENSPEC_DIR_NAME);
+    const directory = projectDirForUpdate(resolvedProjectPath);
     this.legacyCleanupSkipped = false;
 
     if (this.dryRun) {
@@ -412,7 +414,7 @@ export class UpdateCommand {
     }
 
     // 1. Check openspec directory exists
-    if (!await FileSystemUtils.directoryExists(openspecPath)) {
+    if (!directory || !await FileSystemUtils.directoryExists(path.join(resolvedProjectPath, directory))) {
       throw new Error(`No OpenSpec directory found. Run 'openspec init' first.`);
     }
 

@@ -102,7 +102,7 @@ export function assertPointerLinksNoPresets(pointerRoot: string, storeId: string
     throw new PresetError(
       `${filePath} only points to the store '${storeId}', so its presets would be ignored.`,
       'preset_link_invalid',
-      { target: 'config.presets', fix: "Move presets to the store's openspec/config.yaml." }
+      { target: 'config.presets', fix: "Move presets to the store's spec/config.yaml (or the store's openspec/config.yaml on legacy projects)." }
     );
   }
 }

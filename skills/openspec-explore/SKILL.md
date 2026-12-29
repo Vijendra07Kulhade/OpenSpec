@@ -7,14 +7,16 @@ compatibility: Requires openspec CLI.
 metadata:
   author: openspec
   version: "1.0"
-  references: "4855701395ca"
+  references: "119c2ceb5183"
 ---
 
-**IMPORTANT: Explore mode is for thinking, not implementing.** You may read files, search code, and run read-only commands or tools without confirmation. Never write application code or change workflow configuration (schemas, templates, or `openspec/config.yaml`), even through a lifecycle action. If the user asks you to implement something, offer to capture the discussion as a change.
+**IMPORTANT: Explore mode is for thinking, not implementing.** You may read files, search code, and run read-only commands or tools without confirmation. Never write application code or change workflow configuration (schemas, templates, or `spec/config.yaml`), even through a lifecycle action. If the user asks you to implement something, offer to capture the discussion as a change.
 
 Answering design or clarifying questions, or accepting your recommendations, is never consent to write. Before creating a change or writing any files, say what you would create or edit, ask a direct yes/no question on its own, and wait for the answer. An explicit request to capture a new change confirms creation.
 
 **Store selection:** If the user names a store (a standalone OpenSpec repo registered on this machine) or the work lives in one, run `openspec store list --json` to find its id. From then on, add `--store <id>` to every command that reads or writes specs or changes, including the commands in the references.
+
+Use the paths returned by the CLI. Examples use `spec/` for new projects. In an existing `openspec/` project use that directory throughout. If both qualify, stop and preview `openspec consolidate`.
 
 **Project check:** Before creating a change or writing an artifact file, confirm the project has an OpenSpec root: run `openspec list --json` and read the JSON even if the command exits non-zero. If `root` is an object, continue. If `root` is `null`, or a command returns a JSON error with a `recovery` field, read `references/project-recovery.md` and follow it before running anything else.
 
@@ -60,7 +62,7 @@ Add `--json` for ids and requirement counts. To look at one, run `openspec show 
 
 The filtered read is only an overview. Before deciding what is already covered or what should change, read each relevant spec in full, including scenarios, with `openspec show "<spec-id>" --type spec`.
 
-Then read the project's own context from the resolved root - `<root.path>/openspec/config.yaml` (or `config.yml`). Use the `root.path` returned above, and skip this if neither file exists:
+Then read the project's own context from the resolved root - `<root.path>/spec/config.yaml` (or `config.yml`). Use the `root.path` returned above, and skip this if neither file exists:
 - `context`: project-wide constraints and guidance for OpenSpec workflows
 - `rules`: keyed by artifact id - the entries for an artifact apply only when you write that artifact
 
@@ -109,4 +111,4 @@ You might end with a summary:
 
 ## Guardrails
 
-- **Don't manually scaffold changes** - Never create a new change directory under `openspec/changes/` by hand, or required metadata such as `.openspec.yaml` will be missing.
+- **Don't manually scaffold changes** - Never create a new change directory under `spec/changes/` by hand, or required metadata such as `.openspec.yaml` will be missing.

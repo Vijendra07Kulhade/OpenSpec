@@ -4,6 +4,7 @@
  * inspection. Doctor layers its health-only inputs (store facts,
  * wrong-turn detection) on top.
  */
+import { projectDirName } from '../core/project-dir.js';
 import * as path from 'node:path';
 
 import { readRegistrySnapshot, type RegistrySnapshot } from '../core/store/registry.js';
@@ -31,7 +32,7 @@ export async function gatherRelationshipData(
 
   const projectConfig = readProjectConfig(root.path);
   const storeConfigPath =
-    resolveConfigFilePath(root.path) ?? path.join(root.path, 'openspec', 'config.yaml');
+    resolveConfigFilePath(root.path) ?? path.join(root.path, projectDirName(root.path), 'config.yaml');
 
   const referenceEntries = await assembleReferenceIndex({
     references: projectConfig?.references ?? [],

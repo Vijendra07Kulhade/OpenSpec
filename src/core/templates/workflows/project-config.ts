@@ -1,4 +1,6 @@
-export const PROJECT_CONFIG_REFERENCE = `# Write project guidance in \`openspec/config.yaml\`
+import { LAYOUT_GUIDANCE } from './store-selection.js';
+
+export const PROJECT_CONFIG_REFERENCE = `# Write project guidance in \`spec/config.yaml\`
 
 Save guidance only when the user explicitly asks for a lasting project rule. A clear request needs no further approval.
 
@@ -19,5 +21,7 @@ rules:
     - State what is out of scope.
 \`\`\`
 
-Check \`<root.path>/openspec/config.yaml\`, then \`config.yml\`. Read the first file you find and preserve unrelated settings. If neither exists, use \`config.yaml\`.
+${LAYOUT_GUIDANCE}
+
+Check \`<root.path>/spec/config.yaml\`, then \`config.yml\`. Read the first file you find and preserve unrelated settings. If neither exists, use \`config.yaml\`.
 `;

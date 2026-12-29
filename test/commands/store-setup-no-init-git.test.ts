@@ -99,7 +99,7 @@ describe('store setup --no-init-git inside an existing Git repository', () => {
       committed: false,
     });
     expect(fs.existsSync(getStoreMetadataPath(storeRoot))).toBe(true);
-    expect(fs.existsSync(path.join(storeRoot, 'openspec', 'config.yaml'))).toBe(true);
+    expect(fs.existsSync(path.join(storeRoot, 'spec', 'config.yaml'))).toBe(true);
   }, 30_000);
 
   it('creates no repository and commits nothing in the enclosing one', async () => {
@@ -145,7 +145,7 @@ describe('store setup --no-init-git inside an existing Git repository', () => {
     expect(parseJson(result).status[0]).toEqual(
       expect.objectContaining({ code: 'store_setup_inside_git_repo' })
     );
-    expect(fs.existsSync(path.join(storeRoot, 'openspec'))).toBe(false);
+    expect(fs.existsSync(path.join(storeRoot, 'spec'))).toBe(false);
     expect(fs.existsSync(getStoreMetadataPath(storeRoot))).toBe(false);
   }, 30_000);
 
@@ -158,6 +158,6 @@ describe('store setup --no-init-git inside an existing Git repository', () => {
     expect(parseJson(result).status[0]).toEqual(
       expect.objectContaining({ code: 'store_setup_inside_git_repo' })
     );
-    expect(fs.existsSync(path.join(storeRoot, 'openspec'))).toBe(false);
+    expect(fs.existsSync(path.join(storeRoot, 'spec'))).toBe(false);
   }, 30_000);
 });

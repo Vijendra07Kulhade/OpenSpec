@@ -112,7 +112,7 @@ function toPresetError(error: unknown, repo: string, sha?: string): PresetError 
     sha === undefined
       ? 'Run this command somewhere with internet access, such as your own terminal.'
       : 'Run openspec list somewhere with internet access, such as your own terminal. ' +
-        'Or clone the repo yourself, and in openspec/config.yaml replace repo and sha with path.';
+        'Or clone the repo yourself, and in the project config replace repo and sha with path.';
   const failed = (reason: string, fix: string) =>
     new PresetError(`${couldNot}: ${reason}`, 'preset_download_failed', { target: 'preset', fix });
 

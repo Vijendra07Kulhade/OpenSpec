@@ -20,10 +20,10 @@ The first review is the one that saves you the most, and the one people skip. Th
 
 ## Read it in this order
 
-A change is a folder of plain Markdown in `openspec/changes/<name>/`. Read the files in the order that lets you quit earliest if something's wrong:
+A change is a folder of plain Markdown in `spec/changes/<name>/`. Read the files in the order that lets you quit earliest if something's wrong:
 
 ```
-openspec/changes/add-dark-mode/
+spec/changes/add-dark-mode/
 ├── proposal.md      1. the intent and scope   ← if this is wrong, stop here
 ├── specs/…/spec.md  2. the requirements       ← the heart of the review
 ├── design.md        (only for bigger changes) — the technical approach

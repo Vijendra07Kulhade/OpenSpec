@@ -7,7 +7,7 @@
  * - `--store <id>` selects a store's root: the checkout the command is
  *   standing in, else the checkout bound to a dedicated project that declares
  *   the store, else the registered checkout.
- * - Without `--store`, the nearest ancestor containing `openspec/` wins.
+ * - Without `--store`, the nearest qualifying project wins.
  *   Leftover workspace view state is never considered a root here.
  * - With no nearest root, a global `defaultStore` (if set) is the last
  *   machine-level fallback before the selection hint error.
@@ -26,6 +26,7 @@
  * `store_checkout_project_mismatch`).
  */
 
+import { projectDirName } from './project-dir.js';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
@@ -151,11 +152,12 @@ function makeRoot(
   source: OpenSpecRootSource,
   storeId?: string
 ): ResolvedOpenSpecRoot {
+  const dir = projectDirName(rootPath);
   return {
     path: rootPath,
-    changesDir: path.join(rootPath, 'openspec', 'changes'),
-    specsDir: path.join(rootPath, 'openspec', 'specs'),
-    archiveDir: path.join(rootPath, 'openspec', 'changes', 'archive'),
+    changesDir: path.join(rootPath, dir, 'changes'),
+    specsDir: path.join(rootPath, dir, 'specs'),
+    archiveDir: path.join(rootPath, dir, 'changes', 'archive'),
     defaultSchema: 'spec-driven',
     source,
     ...(storeId ? { storeId } : {}),
@@ -314,19 +316,7 @@ export async function inspectRegisteredStore(
  * home tree.
  */
 export function findQualifyingRootSync(startPath: string): string | null {
-  let candidate = findRepoPlanningRootSync(startPath);
-  while (candidate) {
-    const { hasPlanningShape, pointer } = classifyOpenSpecDir(candidate);
-    if (hasPlanningShape || pointer.filePath) {
-      return candidate;
-    }
-    const parent = path.dirname(candidate);
-    if (parent === candidate) {
-      return null;
-    }
-    candidate = findRepoPlanningRootSync(parent);
-  }
-  return null;
+  return findRepoPlanningRootSync(startPath);
 }
 
 /**
@@ -369,11 +359,11 @@ export function assertNotNestedGitCheckout(startPath: string, projectRoot: strin
   const nested = findNestedGitCheckoutSync(canonicalDirectory(startPath), projectRoot);
   if (nested) {
     throw new RootSelectionError(
-      `${nested} is a separate Git checkout inside ${projectRoot} and has no openspec/config.yaml of its own. The store checkout bound to ${projectRoot} belongs to that directory, not this one.`,
+      `${nested} is a separate Git checkout inside ${projectRoot} and has no ${projectDirName(projectRoot)}/config.yaml of its own. The store checkout bound to ${projectRoot} belongs to that directory, not this one.`,
       'store_checkout_project_mismatch',
       {
         target: 'store.checkout',
-        fix: 'Bring openspec/config.yaml into this checkout (for example by updating its branch), then rerun.',
+        fix: `Bring ${projectDirName(projectRoot)}/config.yaml into this checkout (for example by updating its branch), then rerun.`,
         recovery: 'user',
       }
     );
@@ -547,7 +537,7 @@ function invalidStorePointerError(
     'invalid_store_pointer',
     {
       target: 'store.pointer',
-      fix: storePointerFix(reason, filePath ?? 'openspec/config.yaml'),
+      fix: storePointerFix(reason, filePath ?? 'spec/config.yaml'),
     }
   );
 }
@@ -725,11 +715,11 @@ export async function resolveOpenSpecRoot(
     const suggested = await suggestStoreFromGitRemote(startPath, registeredIds);
     if (suggested) {
       throw new RootSelectionError(
-        `No OpenSpec root found in the current directory or its ancestors. This repo's origin name matches the registered store "${suggested}". To use it, rerun with --store ${suggested}, or add "store: ${suggested}" to openspec/config.yaml so every command here uses it.`,
+        `No OpenSpec root found in the current directory or its ancestors. This repo's origin name matches the registered store "${suggested}". To use it, rerun with --store ${suggested}, or add "store: ${suggested}" to spec/config.yaml so every command here uses it.`,
         'no_root_with_registered_stores',
         {
           target: 'openspec.root',
-          fix: `Rerun with --store ${suggested}, or add "store: ${suggested}" to openspec/config.yaml.`,
+          fix: `Rerun with --store ${suggested}, or add "store: ${suggested}" to spec/config.yaml.`,
         }
       );
     }

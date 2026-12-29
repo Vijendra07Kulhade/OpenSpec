@@ -1,9 +1,8 @@
-import { existsSync, readFileSync, statSync } from 'fs';
+import { projectDirName, hasPlanningDirectories } from './project-dir.js';
+import { existsSync, readFileSync } from 'fs';
 import path from 'path';
 import { isMap, isScalar, isSeq, parseDocument, type Document, type Pair } from 'yaml';
 import { z } from 'zod';
-
-import { getStoreMetadataPath } from './store/foundation.js';
 
 export const OPERATION_IDS = ['apply', 'archive'] as const;
 export type OperationId = (typeof OPERATION_IDS)[number];
@@ -480,7 +479,7 @@ export function readProjectConfig(projectRoot: string): ProjectConfig | null {
     const raw = parseConfigYaml(content);
 
     if (!raw || typeof raw !== 'object') {
-      console.warn(`openspec/config.yaml is not a valid YAML object`);
+      console.warn(`${projectDirName(projectRoot)}/config.yaml is not a valid YAML object`);
       return null;
     }
 
@@ -570,7 +569,7 @@ export function readConfigParseError(
 }
 
 function configPathForWarnings(projectRoot: string): string {
-  return resolveConfigFilePath(projectRoot) ?? path.join(projectRoot, 'openspec', 'config.yaml');
+  return resolveConfigFilePath(projectRoot) ?? path.join(projectRoot, projectDirName(projectRoot), 'config.yaml');
 }
 
 /**
@@ -612,7 +611,8 @@ export function validateConfigRules(
  */
 export function suggestSchemas(
   invalidSchemaName: string,
-  availableSchemas: { name: string; isBuiltIn: boolean }[]
+  availableSchemas: { name: string; isBuiltIn: boolean }[],
+  directory = projectDirName(process.cwd())
 ): string {
   // Simple fuzzy match: Levenshtein distance
   function levenshtein(a: string, b: string): number {
@@ -649,7 +649,7 @@ export function suggestSchemas(
   const builtIn = availableSchemas.filter((s) => s.isBuiltIn).map((s) => s.name);
   const projectLocal = availableSchemas.filter((s) => !s.isBuiltIn).map((s) => s.name);
 
-  let message = `Schema '${invalidSchemaName}' not found in openspec/config.yaml\n\n`;
+  let message = `Schema '${invalidSchemaName}' not found in ${directory}/config.yaml\n\n`;
 
   if (suggestions.length > 0) {
     message += `Did you mean one of these?\n`;
@@ -670,7 +670,7 @@ export function suggestSchemas(
     message += `  Project-local: (none found)\n`;
   }
 
-  message += `\nFix: Edit openspec/config.yaml and change 'schema: ${invalidSchemaName}' to a valid schema name`;
+  message += `\nFix: Edit ${directory}/config.yaml and change 'schema: ${invalidSchemaName}' to a valid schema name`;
 
   return message;
 }
@@ -770,11 +770,12 @@ export function readStorePointer(projectRoot: string): StorePointerRead {
 
 /** Shared .yaml/.yml probe used by readProjectConfig and readStorePointer. */
 export function resolveConfigFilePath(projectRoot: string): string | null {
-  const yamlPath = path.join(projectRoot, 'openspec', 'config.yaml');
+  const dir = projectDirName(projectRoot);
+  const yamlPath = path.join(projectRoot, dir, 'config.yaml');
   if (existsSync(yamlPath)) {
     return yamlPath;
   }
-  const ymlPath = path.join(projectRoot, 'openspec', 'config.yml');
+  const ymlPath = path.join(projectRoot, dir, 'config.yml');
   return existsSync(ymlPath) ? ymlPath : null;
 }
 
@@ -822,21 +823,6 @@ export interface OpenSpecDirClassification {
  * would make $HOME the phantom root the qualifying walk exists to prevent.
  */
 export function classifyOpenSpecDir(projectRoot: string): OpenSpecDirClassification {
-  const openspecDir = path.join(projectRoot, 'openspec');
-  const hasPlanningShape =
-    isPlanningDirectorySync(path.join(openspecDir, 'specs')) ||
-    isPlanningDirectorySync(path.join(openspecDir, 'changes'));
-  return { hasPlanningShape, pointer: readStorePointer(projectRoot) };
-}
-
-function isPlanningDirectorySync(candidatePath: string): boolean {
-  return isDirectorySync(candidatePath) && !existsSync(getStoreMetadataPath(candidatePath));
-}
-
-function isDirectorySync(candidatePath: string): boolean {
-  try {
-    return statSync(candidatePath).isDirectory();
-  } catch {
-    return false;
-  }
+  const openspecDir = path.join(projectRoot, projectDirName(projectRoot));
+  return { hasPlanningShape: hasPlanningDirectories(openspecDir), pointer: readStorePointer(projectRoot) };
 }

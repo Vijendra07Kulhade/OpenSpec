@@ -10,13 +10,13 @@ For a new project, set the language during initialization:
 openspec init --language "Portuguese (pt-BR)"
 ```
 
-This writes the language instruction to `openspec/config.yaml`. If the project
+This writes the language instruction to `spec/config.yaml`. If the project
 already has a config, edit its `context` field directly so existing project
 guidance is preserved.
 
 You can also configure the same behavior manually:
 
-Add a language instruction to your `openspec/config.yaml`:
+Add a language instruction to your `spec/config.yaml`:
 
 ```yaml
 schema: spec-driven

@@ -8,6 +8,7 @@
  * Content is never inlined; root resolution is never affected; problems
  * degrade to `warning` diagnostics instead of failing generation.
  */
+import { projectDirName } from './project-dir.js';
 import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -175,7 +176,7 @@ async function collectSpecEntries(referencedRoot: string): Promise<ReferenceSpec
       let summary = '';
       try {
         const content = await fs.readFile(
-          path.join(referencedRoot, 'openspec', 'specs', specId, 'spec.md'),
+          path.join(referencedRoot, projectDirName(referencedRoot), 'specs', specId, 'spec.md'),
           'utf-8'
         );
         summary = sanitizeInline(extractFirstPurposeLine(content));

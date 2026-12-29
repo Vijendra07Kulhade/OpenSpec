@@ -1,3 +1,4 @@
+import { projectDirName } from '../project-dir.js';
 /**
  * GitHub Copilot Cloud Agent Support
  *
@@ -74,7 +75,13 @@ jobs:
  * This tells the GitHub Copilot coding agent how to use the OpenSpec CLI.
  */
 export function generateCopilotAgentFile(): string {
-  return generateCopilotAgentFileBody(true);
+  return withProjectLayout(generateCopilotAgentFileBody(true));
+}
+
+function withProjectLayout(content: string): string {
+  return content
+    .replaceAll('openspec/', 'spec/')
+    .replace('## Key Directories', '## Key Directories\n\nUse the paths returned by the CLI. Existing projects may use `openspec/` in place of `spec/`.');
 }
 
 function generateCopilotAgentFileBody(includeManagedMarker = false): string {
@@ -295,6 +302,9 @@ function getLegacyCopilotCloudFileContents(relPath: CopilotCloudFile): string[] 
   }
 
   return [
+    withProjectLayout(generateCopilotAgentFileBody()),
+    withProjectLayout(generatePreviousCopilotAgentFileBody(true)),
+    generateCopilotAgentFileBody(true),
     generateCopilotAgentFileBody(),
     generatePreviousCopilotAgentFileBody(),
     generatePreviousCopilotAgentFileBody(true),
@@ -580,7 +590,7 @@ export async function persistCopilotCloudOptIn(
   const configPath = resolveConfigFilePath(projectPath);
   if (!configPath) {
     if (required) {
-      const file = FileSystemUtils.resolveProjectArtifactPath(projectPath, 'openspec/config.yaml');
+      const file = FileSystemUtils.resolveProjectArtifactPath(projectPath, path.join(projectDirName(projectPath), 'config.yaml'));
       await FileSystemUtils.writeFile(file, `schema: spec-driven\ngithubCopilot:\n  cloudAgent: ${value}\n`);
     }
     return;

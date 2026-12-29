@@ -1,3 +1,4 @@
+import { projectDirName } from './project-dir.js';
 import * as fs from 'fs';
 import * as path from 'path';
 import chalk from 'chalk';
@@ -8,7 +9,7 @@ import { loadChangeContext, formatChangeStatus, type ChangeStatus } from './arti
 
 export class ViewCommand {
   async execute(targetPath: string = '.'): Promise<void> {
-    const openspecDir = path.join(targetPath, 'openspec');
+    const openspecDir = path.join(targetPath, projectDirName(targetPath));
     
     if (!fs.existsSync(openspecDir)) {
       console.error(chalk.red('No openspec directory found'));

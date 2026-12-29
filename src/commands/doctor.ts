@@ -3,6 +3,7 @@
  * report. Read-only — it answers "are the roots this work relates to
  * available on this machine?" and never clones, syncs, or repairs.
  */
+import { projectDirName } from '../core/project-dir.js';
 import {
   resolveRootForCommand,
   type ResolvedOpenSpecRoot,
@@ -95,7 +96,7 @@ async function gatherHealth(
       if (fields.length > 0) {
         const filePath =
           resolveConfigFilePath(pointerRoot) ??
-          path.join(pointerRoot, 'openspec', 'config.yaml');
+          path.join(pointerRoot, projectDirName(pointerRoot), 'config.yaml');
         input.inertPointerDeclarations = { filePath, fields };
       }
     }

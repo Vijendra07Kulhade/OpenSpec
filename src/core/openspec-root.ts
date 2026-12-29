@@ -8,18 +8,29 @@ import {
   type StoreDiagnostic,
 } from './store/errors.js';
 
-export const OPENSPEC_ROOT_DIR = 'openspec';
-export const OPENSPEC_CONFIG_YAML = 'openspec/config.yaml';
-export const OPENSPEC_CONFIG_YML = 'openspec/config.yml';
-export const OPENSPEC_SPECS_DIR = 'openspec/specs';
-export const OPENSPEC_CHANGES_DIR = 'openspec/changes';
-export const OPENSPEC_ARCHIVE_DIR = 'openspec/changes/archive';
+import { projectDirName } from './project-dir.js';
+
+export function layout(root: string) {
+  const dir = projectDirName(root);
+  return {
+    dir,
+    yaml: path.join(dir, 'config.yaml'),
+    yml: path.join(dir, 'config.yml'),
+    specs: path.join(dir, 'specs'),
+    changes: path.join(dir, 'changes'),
+    archive: path.join(dir, 'changes', 'archive'),
+  };
+}
+
 export const DEFAULT_OPENSPEC_SCHEMA = 'spec-driven';
 export const DIRECTORY_ANCHOR_FILE_NAME = '.gitkeep';
 
 // Git cannot track empty directories, so setup anchors otherwise-empty
 // conventional store directories for teammates who clone the repo later.
-export const ANCHORED_OPENSPEC_DIRS = [OPENSPEC_SPECS_DIR, OPENSPEC_ARCHIVE_DIR] as const;
+export function anchoredDirs(root: string) {
+  const { specs, archive } = layout(root);
+  return [specs, archive];
+}
 
 type PathKind = 'missing' | 'directory' | 'file' | 'other';
 
@@ -143,14 +154,15 @@ export async function inspectOpenSpecRoot(storeRoot: string): Promise<OpenSpecRo
     return inspection;
   }
 
-  const openspecPath = path.join(storeRoot, OPENSPEC_ROOT_DIR);
+  const paths = layout(storeRoot);
+  const openspecPath = path.join(storeRoot, paths.dir);
   const openspecKind = await pathKind(openspecPath);
   inspection.present = openspecKind === 'directory';
 
   if (openspecKind === 'missing') {
     inspection.diagnostics.push(missingDirectoryDiagnostic(
       'openspec_root_missing',
-      'Missing openspec/ directory.',
+      `Missing ${paths.dir}/ directory.`,
       'openspec.root'
     ));
     return inspection;
@@ -159,18 +171,18 @@ export async function inspectOpenSpecRoot(storeRoot: string): Promise<OpenSpecRo
   if (openspecKind !== 'directory') {
     inspection.diagnostics.push(missingDirectoryDiagnostic(
       'openspec_root_not_directory',
-      'openspec/ exists but is not a directory.',
+      `${paths.dir}/ exists but is not a directory.`,
       'openspec.root'
     ));
     return inspection;
   }
 
-  const configYamlKind = await pathKind(path.join(storeRoot, OPENSPEC_CONFIG_YAML));
-  const configYmlKind = await pathKind(path.join(storeRoot, OPENSPEC_CONFIG_YML));
+  const configYamlKind = await pathKind(path.join(storeRoot, paths.yaml));
+  const configYmlKind = await pathKind(path.join(storeRoot, paths.yml));
   if (configYamlKind === 'file') {
-    inspection.config = { present: true, path: OPENSPEC_CONFIG_YAML };
+    inspection.config = { present: true, path: FileSystemUtils.toPosixPath(paths.yaml) };
   } else if (configYmlKind === 'file') {
-    inspection.config = { present: true, path: OPENSPEC_CONFIG_YML };
+    inspection.config = { present: true, path: FileSystemUtils.toPosixPath(paths.yml) };
   } else {
     inspection.config = { present: false };
     if (configYamlKind !== 'missing' || configYmlKind !== 'missing') {
@@ -182,7 +194,7 @@ export async function inspectOpenSpecRoot(storeRoot: string): Promise<OpenSpecRo
     } else {
       inspection.diagnostics.push(missingDirectoryDiagnostic(
         'openspec_config_missing',
-        'Missing openspec/config.yaml or openspec/config.yml.',
+        `Missing ${paths.dir}/config.yaml or ${paths.dir}/config.yml.`,
         'openspec.config'
       ));
     }
@@ -192,7 +204,7 @@ export async function inspectOpenSpecRoot(storeRoot: string): Promise<OpenSpecRo
     inspection,
     storeRoot,
     'specs',
-    OPENSPEC_SPECS_DIR,
+    paths.specs,
     'openspec_specs_not_directory',
     'openspec.specs'
   );
@@ -200,7 +212,7 @@ export async function inspectOpenSpecRoot(storeRoot: string): Promise<OpenSpecRo
     inspection,
     storeRoot,
     'changes',
-    OPENSPEC_CHANGES_DIR,
+    paths.changes,
     'openspec_changes_not_directory',
     'openspec.changes'
   );
@@ -209,7 +221,7 @@ export async function inspectOpenSpecRoot(storeRoot: string): Promise<OpenSpecRo
       inspection,
       storeRoot,
       'archive',
-      OPENSPEC_ARCHIVE_DIR,
+      paths.archive,
       'openspec_archive_not_directory',
       'openspec.archive'
     );
@@ -250,8 +262,9 @@ async function ensureDefaultConfig(
   storeRoot: string,
   ledger: CreatedPathLedgerEntry[]
 ): Promise<void> {
-  const configYamlPath = path.join(storeRoot, OPENSPEC_CONFIG_YAML);
-  const configYmlPath = path.join(storeRoot, OPENSPEC_CONFIG_YML);
+  const paths = layout(storeRoot);
+  const configYamlPath = path.join(storeRoot, paths.yaml);
+  const configYmlPath = path.join(storeRoot, paths.yml);
   const yamlKind = await pathKind(configYamlPath);
   const ymlKind = await pathKind(configYmlPath);
 
@@ -265,7 +278,7 @@ async function ensureDefaultConfig(
     serializeConfig({ schema: DEFAULT_OPENSPEC_SCHEMA })
   );
   ledger.push({
-    relativePath: relativeArtifact(OPENSPEC_CONFIG_YAML, 'file'),
+    relativePath: relativeArtifact(paths.yaml, 'file'),
     absolutePath: configYamlPath,
     kind: 'file',
   });
@@ -303,6 +316,7 @@ export async function ensureOpenSpecRoot(
   storeRoot: string,
   options: EnsureOpenSpecRootOptions = {}
 ): Promise<EnsureOpenSpecRootResult> {
+  const paths = layout(storeRoot);
   const ledger: CreatedPathLedgerEntry[] = [];
   const rootKind = await pathKind(storeRoot);
 
@@ -312,14 +326,14 @@ export async function ensureOpenSpecRoot(
     throw new Error('Store root is not a directory.');
   }
 
-  await ensureDirectory(storeRoot, OPENSPEC_ROOT_DIR, ledger);
-  await ensureDirectory(storeRoot, OPENSPEC_SPECS_DIR, ledger);
-  await ensureDirectory(storeRoot, OPENSPEC_CHANGES_DIR, ledger);
-  await ensureDirectory(storeRoot, OPENSPEC_ARCHIVE_DIR, ledger);
+  await ensureDirectory(storeRoot, paths.dir, ledger);
+  await ensureDirectory(storeRoot, paths.specs, ledger);
+  await ensureDirectory(storeRoot, paths.changes, ledger);
+  await ensureDirectory(storeRoot, paths.archive, ledger);
   await ensureDefaultConfig(storeRoot, ledger);
 
   if (options.anchorEmptyDirectories) {
-    for (const relativeDir of ANCHORED_OPENSPEC_DIRS) {
+    for (const relativeDir of anchoredDirs(storeRoot)) {
       await ensureDirectoryAnchor(storeRoot, relativeDir, ledger);
     }
   }

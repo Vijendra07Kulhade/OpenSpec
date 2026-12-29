@@ -10,6 +10,7 @@
  * moved directory cannot silently reuse another directory's checkout.
  * Only `openspec store bind` and `openspec store unbind` write it.
  */
+import { projectDirName } from '../project-dir.js';
 import * as nodeFs from 'node:fs';
 import * as path from 'node:path';
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
@@ -35,7 +36,7 @@ export type StoreCheckoutBindingRead =
   | { kind: 'ok'; filePath: string; binding: StoreCheckoutBinding };
 
 export function getLocalStateDir(projectRoot: string): string {
-  return path.join(projectRoot, 'openspec', LOCAL_STATE_DIR_NAME);
+  return path.join(projectRoot, projectDirName(projectRoot), LOCAL_STATE_DIR_NAME);
 }
 
 export function getStoreCheckoutBindingPath(projectRoot: string): string {

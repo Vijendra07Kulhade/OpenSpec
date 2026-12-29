@@ -86,27 +86,27 @@ beforeAll(async () => {
   );
   expect(setup.exitCode, setup.stderr).toBe(0);
 
-  const specDir = path.join(storeRoot, 'openspec', 'specs', 'billing');
+  const specDir = path.join(storeRoot, 'spec', 'specs', 'billing');
   await fs.mkdir(specDir, { recursive: true });
   await fs.writeFile(path.join(specDir, 'spec.md'), SPEC);
 
-  const archiveDir = path.join(storeRoot, 'openspec', 'changes', 'archive', '2026-08-27-store-history');
+  const archiveDir = path.join(storeRoot, 'spec', 'changes', 'archive', '2026-08-27-store-history');
   await fs.mkdir(archiveDir, { recursive: true });
   await fs.writeFile(path.join(archiveDir, 'tasks.md'), '- [x] Shipped\n');
 
-  const schemaDir = path.join(storeRoot, 'openspec', 'schemas', SCHEMA_NAME);
+  const schemaDir = path.join(storeRoot, 'spec', 'schemas', SCHEMA_NAME);
   await fs.mkdir(path.join(schemaDir, 'templates'), { recursive: true });
   await fs.writeFile(path.join(schemaDir, 'schema.yaml'), STORE_SCHEMA);
   for (const template of ['proposal.md', 'spec.md', 'design.md', 'tasks.md']) {
     await fs.writeFile(path.join(schemaDir, 'templates', template), '# Billing\n');
   }
   await fs.writeFile(
-    path.join(storeRoot, 'openspec', 'config.yaml'),
+    path.join(storeRoot, 'spec', 'config.yaml'),
     `schema: ${SCHEMA_NAME}\n`
   );
 
   for (const changeName of ['billing-update', 'billing-refactor']) {
-    const changeDir = path.join(storeRoot, 'openspec', 'changes', changeName);
+    const changeDir = path.join(storeRoot, 'spec', 'changes', changeName);
     await fs.mkdir(path.join(changeDir, 'planning'), { recursive: true });
     await fs.mkdir(path.join(changeDir, 'execution'), { recursive: true });
     await fs.writeFile(path.join(changeDir, 'planning', 'proposal.md'), '# Update billing\n');

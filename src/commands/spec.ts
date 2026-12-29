@@ -1,3 +1,4 @@
+import { projectDirName } from '../core/project-dir.js';
 import { existsSync, readFileSync } from 'fs';
 import path, { join } from 'path';
 import { MarkdownParser } from '../core/parsers/markdown-parser.js';
@@ -9,7 +10,7 @@ import { getSpecIds } from '../utils/item-discovery.js';
 import { discoverSpecFiles } from '../utils/spec-discovery.js';
 import { assertDiscoveredSpecFile } from '../utils/spec-path-containment.js';
 
-const SPECS_DIR = 'openspec/specs';
+
 
 function assertSpecPath(specsDir: string, specPath: string): void {
   const relativePath = path.relative(path.resolve(specsDir), path.resolve(specPath));
@@ -91,7 +92,7 @@ export class SpecCommand {
   // deprecated noun-form commands stay cwd-based.
   constructor(rootPath?: string) {
     this.rootPath = rootPath;
-    this.specsDir = rootPath ? join(rootPath, 'openspec', 'specs') : SPECS_DIR;
+    this.specsDir = join(rootPath ?? process.cwd(), projectDirName(rootPath ?? process.cwd()), 'specs');
   }
 
   async show(specId?: string, options: ShowOptions = {}): Promise<void> {
@@ -114,7 +115,7 @@ export class SpecCommand {
     if (!existsSync(specPath)) {
       // Root-aware callers get the absolute path; the cwd-based noun form
       // keeps its historical forward-slash relative message on all platforms.
-      const displayPath = this.rootPath ? specPath : `openspec/specs/${specId}/spec.md`;
+      const displayPath = this.rootPath ? specPath : `${projectDirName(process.cwd())}/specs/${specId}/spec.md`;
       throw new Error(`Spec '${specId}' not found at ${displayPath}`);
     }
 
@@ -155,17 +156,18 @@ export async function specShowCommand(
 
 export async function specListCommand(options: { json?: boolean; long?: boolean }): Promise<void> {
   try {
-    if (!existsSync(SPECS_DIR)) {
+    const specsDir = join(process.cwd(), projectDirName(process.cwd()), 'specs');
+    if (!existsSync(specsDir)) {
       console.log('No items found');
       return;
     }
 
-    const discovered = await discoverSpecFiles(SPECS_DIR);
+    const discovered = await discoverSpecFiles(specsDir);
     const specs = discovered
       .map(({ id, specFile }) => {
         try {
-          assertSpecPath(SPECS_DIR, specFile);
-          const spec = parseSpecFromFile(SPECS_DIR, specFile, id);
+          assertSpecPath(specsDir, specFile);
+          const spec = parseSpecFromFile(specsDir, specFile, id);
 
           return {
             id,
@@ -222,15 +224,16 @@ export async function specValidateCommand(
       }
     }
 
-    const specPath = join(SPECS_DIR, specId, 'spec.md');
-    assertSpecPath(SPECS_DIR, specPath);
+    const specsDir = join(process.cwd(), projectDirName(process.cwd()), 'specs');
+    const specPath = join(specsDir, specId, 'spec.md');
+    assertSpecPath(specsDir, specPath);
     
     if (!existsSync(specPath)) {
-      throw new Error(`Spec '${specId}' not found at openspec/specs/${specId}/spec.md`);
+      throw new Error(`Spec '${specId}' not found at ${projectDirName(process.cwd())}/specs/${specId}/spec.md`);
     }
 
     const validator = new Validator(options.strict);
-    assertSpecPath(SPECS_DIR, specPath);
+    assertSpecPath(specsDir, specPath);
     const report = await validator.validateSpec(specPath);
 
     if (options.json) {

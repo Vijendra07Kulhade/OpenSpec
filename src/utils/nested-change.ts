@@ -47,6 +47,7 @@ export interface NestedChangeFinding {
    * `changes/`, sorted. Always at least one entry.
    */
   nested: string[];
+  directory?: string;
 }
 
 async function hasChangeRootMarker(dir: string): Promise<boolean> {
@@ -171,7 +172,8 @@ export async function findNestedChangesIn(
   const nested: string[] = [];
   await collectNested(dir, name, 1, nested, projectRoot);
   if (nested.length === 0) return undefined;
-  return { name, nested: nested.sort() };
+  const directory = path.basename(path.dirname(changesDir));
+  return { name, nested: nested.sort(), ...(directory === 'spec' ? { directory } : {}) };
 }
 
 /**
@@ -205,13 +207,14 @@ function flatten(nestedId: string): string {
  * read identically wherever a user meets them.
  */
 export function describeNestedChange(finding: NestedChangeFinding): string {
-  const list = finding.nested.map((id) => `openspec/changes/${id}/`).join(', ');
+  const directory = finding.directory ?? 'openspec';
+  const list = finding.nested.map((id) => `${directory}/changes/${id}/`).join(', ');
   const example = flatten(finding.nested[0]);
   return (
     `"${finding.name}" ${NESTED_CHANGE_ISSUE_MARKER} ${list}. ` +
-    'A change must be a directory directly under openspec/changes/, so those ' +
+    `A change must be a directory directly under ${directory}/changes/, so those ` +
     'nested directories are invisible to OpenSpec while the folder around them ' +
-    'is reported as a change. Nested paths are supported under openspec/specs/ ' +
+    `is reported as a change. Nested paths are supported under ${directory}/specs/ ` +
     `only. Rename each nested change to a flat name (for example "${example}").`
   );
 }

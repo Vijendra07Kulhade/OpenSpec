@@ -346,6 +346,7 @@ describe('openspec update --dry-run', () => {
   });
 
   it('plans a forced upgrade of tools found only in legacy artifacts, and their cleanup', async () => {
+    await fs.rename(path.join(testDir, 'spec'), path.join(testDir, 'openspec'));
     // Cursor is not configured; only its pre-opsx command remains. A forced
     // update sets Cursor up and removes the legacy files. The plan has to list
     // both, from the same code path.

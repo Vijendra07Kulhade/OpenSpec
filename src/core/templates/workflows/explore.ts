@@ -5,7 +5,7 @@
  * templates file into workflow-focused modules.
  */
 import type { SkillTemplate, CommandTemplate } from '../types.js';
-import { STORE_SELECTION_GUIDANCE } from './store-selection.js';
+import { LAYOUT_GUIDANCE, STORE_SELECTION_GUIDANCE } from './store-selection.js';
 import { PROJECT_ROOT_GUARD } from './project-root.js';
 import { CREATE_PROJECT_CHECK, CREATE_BEFORE_CHECKPOINT, CREATE_COMPLETED_CHECKPOINT } from './create-checkpoint.js';
 
@@ -74,24 +74,26 @@ const EXPLORE_PROJECT_RECOVERY = `# When the project check fails
 
 If an OpenSpec JSON error has \`recovery: agent\`, follow its \`fix\`, tell the user what you did, and retry the failed command. If recovery fails or requires permissions you don't have, stop and report the error. If \`recovery: user\`, stop and show the user the error and its fix.
 
-If \`"root": null\` and a \`status\` error message starts with \`Declared in\` or \`Invalid store declaration in\` and names this project's \`openspec/config.yaml\` (or \`config.yml\`), the project uses OpenSpec but its declared store cannot be resolved. Stop before writing and show the user that error's \`message\` and \`fix\`. Do not follow the branches below.
+If \`"root": null\` and a \`status\` error message starts with \`Declared in\` or \`Invalid store declaration in\` and names this project's \`spec/config.yaml\` or \`openspec/config.yaml\` (or \`config.yml\`), the project uses OpenSpec but its declared store cannot be resolved. Stop before writing and show the user that error's \`message\` and \`fix\`. Do not follow the branches below.
 
 Otherwise, with no root, what happens next depends on how this workflow was reached:
 
 - **Auto-selected**: you chose this workflow yourself, with no explicit OpenSpec request. Stop using OpenSpec and answer the request as you would with no OpenSpec installed, without mentioning OpenSpec setup.
 - **Explicit OpenSpec request**: the user named OpenSpec, named this skill, or invoked this skill by name. Stop before writing and ask how to proceed: set this project up (\`openspec init\`), target a store they already have (\`--store <id>\`), or continue without OpenSpec for this request. Wait for their answer.
 
-In both branches, never create the root as a side effect: do not hand-create \`openspec/\` files, and do not let a command such as \`openspec new change\` create it.`;
+In both branches, never create the root as a side effect: do not hand-create \`spec/\` files, and do not let a command such as \`openspec new change\` create it.`;
 
 export function getExploreSkillTemplate(): SkillTemplate {
   return {
     name: 'openspec-explore',
     description: 'Enter OpenSpec explore mode - a thinking partner for exploring ideas, investigating problems, and clarifying requirements in a project that uses OpenSpec. Use when the user wants to think through something before or during an OpenSpec change. Also use when the user says "openspec explore" or "opsx explore".',
-    instructions: `**IMPORTANT: Explore mode is for thinking, not implementing.** You may read files, search code, and run read-only commands or tools without confirmation. Never write application code or change workflow configuration (schemas, templates, or \`openspec/config.yaml\`), even through a lifecycle action. If the user asks you to implement something, ${IMPLEMENT_REQUEST_HANDOFF}.
+    instructions: `**IMPORTANT: Explore mode is for thinking, not implementing.** You may read files, search code, and run read-only commands or tools without confirmation. Never write application code or change workflow configuration (schemas, templates, or \`spec/config.yaml\`), even through a lifecycle action. If the user asks you to implement something, ${IMPLEMENT_REQUEST_HANDOFF}.
 
 Answering design or clarifying questions, or accepting your recommendations, is never consent to write. Before creating a change or writing any files, say what you would create or edit, ask a direct yes/no question on its own, and wait for the answer. An explicit request to capture a new change confirms creation.
 
 ${EXPLORE_STORE_SELECTION}
+
+${LAYOUT_GUIDANCE}
 
 ${EXPLORE_PROJECT_CHECK}
 
@@ -137,7 +139,7 @@ Add \`--json\` for ids and requirement counts. To look at one, run \`openspec sh
 
 The filtered read is only an overview. Before deciding what is already covered or what should change, read each relevant spec in full, including scenarios, with \`openspec show "<spec-id>" --type spec\`.
 
-Then read the project's own context from the resolved root - \`<root.path>/openspec/config.yaml\` (or \`config.yml\`). Use the \`root.path\` returned above, and skip this if neither file exists:
+Then read the project's own context from the resolved root - \`<root.path>/spec/config.yaml\` (or \`config.yml\`). Use the \`root.path\` returned above, and skip this if neither file exists:
 - \`context\`: project-wide constraints and guidance for OpenSpec workflows
 - \`rules\`: keyed by artifact id - the entries for an artifact apply only when you write that artifact
 
@@ -186,7 +188,7 @@ You might end with a summary:
 
 ## Guardrails
 
-- **Don't manually scaffold changes** - Never create a new change directory under \`openspec/changes/\` by hand, or required metadata such as \`.openspec.yaml\` will be missing.`,
+- **Don't manually scaffold changes** - Never create a new change directory under \`spec/changes/\` by hand, or required metadata such as \`.openspec.yaml\` will be missing.`,
     references: {
       'create-change.md': EXPLORE_CREATE_CHANGE,
       'project-recovery.md': EXPLORE_PROJECT_RECOVERY,
@@ -311,7 +313,7 @@ Add \`--json\` for ids and requirement counts, and append \`--store "<id>"\` onl
 
 The filtered read is only an overview. Before deciding what is already covered or what should change, read each relevant spec in full, including scenarios, with \`openspec show "<spec-id>" --type spec\` (same \`--store\` rule).
 
-Then read the project's own context from the resolved root - \`<root.path>/openspec/config.yaml\` (or \`config.yml\`). Use the \`root.path\` returned above, and skip this if neither file exists:
+Then read the project's own context from the resolved root - \`<root.path>/spec/config.yaml\` (or \`config.yml\`). Use the \`root.path\` returned above, and skip this if neither file exists:
 - \`context\`: project-wide constraints and guidance for OpenSpec workflows
 - \`rules\`: keyed by artifact id - the entries for an artifact apply only when you write that artifact
 
@@ -332,7 +334,7 @@ ${CREATE_PROJECT_CHECK}
 
 ${CREATE_BEFORE_CHECKPOINT}
 
-1. Run \`openspec new change "<name>"\` (with \`--store <id>\` when applicable) before creating any artifacts. Never create a new change directory under \`openspec/changes/\` by hand; the CLI scaffold creates required metadata such as \`.openspec.yaml\`. Keep the selected \`--store <id>\` on every applicable follow-up \`status\` and \`instructions\` command.
+1. Run \`openspec new change "<name>"\` (with \`--store <id>\` when applicable) before creating any artifacts. Never create a new change directory under \`spec/changes/\` by hand; the CLI scaffold creates required metadata such as \`.openspec.yaml\`. Keep the selected \`--store <id>\` on every applicable follow-up \`status\` and \`instructions\` command.
 
    ${CREATE_COMPLETED_CHECKPOINT}
 
@@ -405,12 +407,12 @@ When things crystallize, you might offer a summary - but it's optional. Sometime
 
 ## Guardrails
 
-- **Don't implement** - Never write application code or change workflow configuration (schemas, templates, or \`openspec/config.yaml\`), including through a Create action. Keep writes within the capture rules above. When the user is ready to build, ${GUARDRAIL_HANDOFF}.
+- **Don't implement** - Never write application code or change workflow configuration (schemas, templates, or \`spec/config.yaml\`), including through a Create action. Keep writes within the capture rules above. When the user is ready to build, ${GUARDRAIL_HANDOFF}.
 - **Don't fake understanding** - If something is unclear, dig deeper
 - **Don't rush** - Discovery is thinking time, not task time
 - **Don't force structure** - Let patterns emerge naturally
 - **Don't auto-capture** - If you offer to capture, wait for the user's answer before running \`openspec new change\` or writing any files. For the user's own capture request, follow the capture rules above.
-- **Don't manually scaffold changes** - Never create a new change directory under \`openspec/changes/\` by hand. Always use \`openspec new change "<name>"\` (with \`--store <id>\` when applicable) so required metadata such as \`.openspec.yaml\` is created before writing artifacts.
+- **Don't manually scaffold changes** - Never create a new change directory under \`spec/changes/\` by hand. Always use \`openspec new change "<name>"\` (with \`--store <id>\` when applicable) so required metadata such as \`.openspec.yaml\` is created before writing artifacts.
 - **Do visualize** - A good diagram is worth many paragraphs
 - **Do explore the codebase** - Ground discussions in reality
 - **Do question assumptions** - Including the user's and your own`

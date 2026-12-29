@@ -5,6 +5,7 @@
  * never creates, moves, or deletes the checkout: the agent or other tooling
  * does all Git work.
  */
+import { projectDirName } from '../project-dir.js';
 import * as path from 'node:path';
 
 import { classifyOpenSpecDir } from '../project-config.js';
@@ -45,7 +46,7 @@ function findProject(cwd: string): string {
       'store_bind_no_project',
       {
         target: TARGET,
-        fix: 'Run this from inside a project whose openspec/config.yaml declares a store.',
+        fix: 'Run this from inside a project whose project configuration declares a store.',
       }
     );
   }
@@ -62,12 +63,12 @@ function requireDedicatedProject(cwd: string): { root: string; storeId: string }
       'store_bind_not_a_pointer_project',
       {
         target: TARGET,
-        fix: 'Run this from a project whose openspec/config.yaml declares a store.',
+        fix: 'Run this from a project whose project configuration declares a store.',
       }
     );
   }
   if (pointer.value === undefined || pointer.checkout !== 'dedicated') {
-    const configPath = pointer.filePath ?? path.join(root, 'openspec', 'config.yaml');
+    const configPath = pointer.filePath ?? path.join(root, projectDirName(root), 'config.yaml');
     throw new StoreError(
       `${configPath} does not declare a store with checkout: dedicated, so there is nothing to bind.`,
       'store_bind_not_dedicated',

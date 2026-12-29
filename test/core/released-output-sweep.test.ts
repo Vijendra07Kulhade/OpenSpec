@@ -243,7 +243,7 @@ describe('stale released output', () => {
       }
     };
     await walk(project);
-    const toolFiles = written.filter((rel) => rel.includes('/') && !rel.startsWith('openspec/'));
+    const toolFiles = written.filter((rel) => rel.includes('/') && !rel.startsWith('spec/'));
     expect(toolFiles.length).toBeGreaterThan(100);
     expect(toolFiles.filter((rel) => !current.has(rel))).toEqual([]);
     // And none of it is ever reported stale.

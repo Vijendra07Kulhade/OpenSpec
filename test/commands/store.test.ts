@@ -97,10 +97,10 @@ describe('store command', { timeout: 30_000 }, () => {
   }
 
   function expectHealthyOpenSpecRoot(root: string): void {
-    expect(fs.existsSync(path.join(root, 'openspec', 'config.yaml')) || fs.existsSync(path.join(root, 'openspec', 'config.yml'))).toBe(true);
-    expect(fs.existsSync(path.join(root, 'openspec', 'specs'))).toBe(true);
-    expect(fs.existsSync(path.join(root, 'openspec', 'changes'))).toBe(true);
-    expect(fs.existsSync(path.join(root, 'openspec', 'changes', 'archive'))).toBe(true);
+    expect(fs.existsSync(path.join(root, 'spec', 'config.yaml')) || fs.existsSync(path.join(root, 'spec', 'config.yml'))).toBe(true);
+    expect(fs.existsSync(path.join(root, 'spec', 'specs'))).toBe(true);
+    expect(fs.existsSync(path.join(root, 'spec', 'changes'))).toBe(true);
+    expect(fs.existsSync(path.join(root, 'spec', 'changes', 'archive'))).toBe(true);
   }
 
   function expectNoGeneratedAgentOrBetaArtifacts(root: string): void {
@@ -153,18 +153,18 @@ describe('store command', { timeout: 30_000 }, () => {
       already_registered: false,
     });
     expect(payload.created_files).toEqual([
-      'openspec/',
-      'openspec/specs/',
-      'openspec/changes/',
-      'openspec/changes/archive/',
-      'openspec/config.yaml',
-      'openspec/specs/.gitkeep',
-      'openspec/changes/archive/.gitkeep',
+      'spec/',
+      'spec/specs/',
+      'spec/changes/',
+      'spec/changes/archive/',
+      'spec/config.yaml',
+      'spec/specs/.gitkeep',
+      'spec/changes/archive/.gitkeep',
       '.openspec-store/store.yaml',
     ]);
     expect(payload.status).toEqual([]);
     expectHealthyOpenSpecRoot(storeRoot);
-    expect(fs.readFileSync(path.join(storeRoot, 'openspec', 'config.yaml'), 'utf-8')).toContain(
+    expect(fs.readFileSync(path.join(storeRoot, 'spec', 'config.yaml'), 'utf-8')).toContain(
       `schema: ${DEFAULT_OPENSPEC_SCHEMA}`
     );
     expectNoGeneratedAgentOrBetaArtifacts(storeRoot);
@@ -287,13 +287,13 @@ describe('store command', { timeout: 30_000 }, () => {
       committed: false,
     });
     expect(payload.created_files).toEqual([
-      'openspec/',
-      'openspec/specs/',
-      'openspec/changes/',
-      'openspec/changes/archive/',
-      'openspec/config.yaml',
-      'openspec/specs/.gitkeep',
-      'openspec/changes/archive/.gitkeep',
+      'spec/',
+      'spec/specs/',
+      'spec/changes/',
+      'spec/changes/archive/',
+      'spec/config.yaml',
+      'spec/specs/.gitkeep',
+      'spec/changes/archive/.gitkeep',
       '.openspec-store/store.yaml',
     ]);
     expect(fs.existsSync(path.join(storeRoot, '.git'))).toBe(true);
